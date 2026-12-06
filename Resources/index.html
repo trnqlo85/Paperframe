@@ -7,28 +7,29 @@
 <style id="dynamic-page-style"></style>
 <style>
   :root {
-    /* Studio dark palette: deep midnight blue -> ocean -> cerulean -> teal -> olive -> amber -> terracotta */
-    --midnight-blue: #102C44;
-    --ocean-deep:    #163F5E;
-    --cerulean:      #1C5972;
-    --teal:          #244F52;
-    --teal-amber:    #3B4F43;
-    --amber:         #61451F;
-    --terracotta:    #6F371E;
+    /* Studio dark palette: Clean dark cards with Paperframe signature wave accents */
+    --accent-1:  #206894;
+    --accent-1b: #2985A9;
+    --accent-2:  #3298B5;
+    --accent-3:  #4BA3A6;
+    --accent-3b: #6DB09B;
+    --accent-4:  #E8AE47;
+    --accent-5:  #E06D2B;
 
     /* Primary CTA & subtle studio accents */
-    --cta-bg:        #823F20;
-    --cta-hover:     #924826;
-    --cta-active:    #6F341A;
-    --amber-accent:  #D8A85A;
+    --cta-bg:        #206894;
+    --cta-hover:     #287AA9;
+    --cta-active:    #19567A;
+    --amber-accent:  #E8AE47;
     --danger-hover:  rgba(210, 68, 56, 0.96);
 
     /* Chrome & surfaces */
     --bg:            #091016;
     --sidebar-bg:    #0C141B;
     --panel:         #0F1B24;
+    --card-surface:  #111D28;
     --chrome-border: rgba(243, 246, 248, 0.12);
-    --card-border:   rgba(243, 246, 248, 0.14);
+    --card-border:   rgba(243, 246, 248, 0.10);
 
     /* Typography */
     --text:          #F3F6F8;
@@ -37,17 +38,17 @@
     --muted:         #9FB1BE;
 
     /* Unified block controls */
-    --btn-rest-bg:       rgba(255, 255, 255, 0.11);
-    --btn-rest-border:   rgba(243, 246, 248, 0.20);
-    --btn-hover-bg:      rgba(255, 255, 255, 0.19);
-    --btn-hover-border:  rgba(243, 246, 248, 0.36);
+    --btn-rest-bg:       rgba(255, 255, 255, 0.08);
+    --btn-rest-border:   rgba(243, 246, 248, 0.15);
+    --btn-hover-bg:      rgba(255, 255, 255, 0.15);
+    --btn-hover-border:  rgba(243, 246, 248, 0.30);
     --btn-active-bg:     #F3F6F8;
     --btn-active-fg:     #0C141B;
 
-    --input-bg:          rgba(7, 12, 17, 0.44);
-    --input-border:      rgba(243, 246, 248, 0.18);
-    --input-focus:       rgba(243, 246, 248, 0.72);
-    --placeholder:       rgba(243, 246, 248, 0.58);
+    --input-bg:          rgba(6, 11, 16, 0.65);
+    --input-border:      rgba(243, 246, 248, 0.16);
+    --input-focus:       rgba(243, 246, 248, 0.68);
+    --placeholder:       rgba(243, 246, 248, 0.52);
   }
   * { box-sizing: border-box; }
   html, body {
@@ -85,7 +86,7 @@
   .palette-strip {
     height: 3px;
     flex: 0 0 3px;
-    background: linear-gradient(90deg, #153D5A 0 20%, #1A5168 20% 40%, #244F52 40% 60%, #61451F 60% 80%, #6F371E 80% 100%);
+    background: linear-gradient(90deg, #206894 0 20%, #2985A9 20% 40%, #4BA3A6 40% 60%, #E8AE47 60% 80%, #E06D2B 80% 100%);
   }
   .sidebar-scroll {
     flex: 1 1 auto;
@@ -114,7 +115,7 @@
   }
   .brand-badge {
     width: 22px; height: 22px; border-radius: 6px;
-    background: linear-gradient(135deg, #153D5A 0 20%, #1A5168 20% 40%, #244F52 40% 60%, #61451F 60% 80%, #6F371E 80% 100%);
+    background: linear-gradient(135deg, #206894 0 20%, #2985A9 20% 40%, #4BA3A6 40% 60%, #E8AE47 60% 80%, #E06D2B 80% 100%);
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
     flex-shrink: 0;
@@ -164,26 +165,73 @@
   button:hover { background: #1E2E3D; border-color: rgba(243, 246, 248, 0.30); color: var(--text-strong); }
   button.primary {
     background: var(--cta-bg);
-    border: 1px solid rgba(243, 246, 248, 0.18);
+    border: 1px solid rgba(255, 255, 255, 0.16);
     color: var(--text-strong);
     padding: 9px 14px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 4px 14px rgba(32, 104, 148, 0.30);
   }
   button.primary:hover {
     background: var(--cta-hover);
-    border-color: rgba(243, 246, 248, 0.32);
+    border-color: rgba(255, 255, 255, 0.30);
   }
   button.primary:active {
     background: var(--cta-active);
   }
+  button.primary:disabled {
+    background: rgba(32, 104, 148, 0.28);
+    border-color: rgba(41, 133, 169, 0.42);
+    color: rgba(255, 255, 255, 0.62);
+    box-shadow: none;
+    opacity: 1;
+  }
+  .btn-with-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .btn-icon {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+  .res-toggle {
+    display: flex;
+    gap: 6px;
+  }
+  .res-toggle button {
+    flex: 1;
+    padding: 7px 10px;
+    font-size: 12px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(243, 246, 248, 0.16);
+    color: var(--text);
+  }
+  .res-toggle button.active {
+    background: var(--btn-active-bg);
+    border-color: var(--btn-active-bg);
+    color: var(--btn-active-fg);
+    font-weight: 600;
+  }
+  .modal-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .modal-field-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--text-sec);
+  }
   button.secondary-cta {
-    background: #1A3347;
-    border: 1px solid rgba(243, 246, 248, 0.22);
+    background: #172A3A;
+    border: 1px solid rgba(243, 246, 248, 0.20);
     color: var(--text-strong);
     padding: 8px 12px; font-size: 12.5px; font-weight: 600;
   }
   button.secondary-cta:hover {
-    background: #22425B;
-    border-color: rgba(243, 246, 248, 0.36);
+    background: #1F394E;
+    border-color: rgba(243, 246, 248, 0.34);
   }
   button.mini-btn {
     padding: 3px 8px;
@@ -193,14 +241,42 @@
   }
   button:disabled { opacity: 0.48; cursor: not-allowed; }
 
-  /* Smooth dark-blue to orange-red block progression from top to bottom */
-  .block-1  { background: var(--midnight-blue); color: var(--text); }
-  .block-1b { background: var(--ocean-deep);    color: var(--text); }
-  .block-2  { background: var(--cerulean);      color: var(--text); }
-  .block-3  { background: var(--teal);          color: var(--text); }
-  .block-3b { background: var(--teal-amber);    color: var(--text); }
-  .block-4  { background: var(--amber);         color: var(--text); }
-  .block-5  { background: var(--terracotta);    color: var(--text); }
+  /* Clean Dark Studio cards + Paperframe signature color accent stripes */
+  .block-1 {
+    border-left: 3.5px solid var(--accent-1);
+    background: linear-gradient(90deg, rgba(32, 104, 148, 0.15) 0%, rgba(17, 29, 40, 0) 45%), var(--card-surface);
+    color: var(--text);
+  }
+  .block-1b {
+    border-left: 3.5px solid var(--accent-1b);
+    background: linear-gradient(90deg, rgba(41, 133, 169, 0.15) 0%, rgba(17, 29, 40, 0) 45%), var(--card-surface);
+    color: var(--text);
+  }
+  .block-2 {
+    border-left: 3.5px solid var(--accent-2);
+    background: linear-gradient(90deg, rgba(50, 152, 181, 0.14) 0%, rgba(17, 29, 40, 0) 45%), var(--card-surface);
+    color: var(--text);
+  }
+  .block-3 {
+    border-left: 3.5px solid var(--accent-3);
+    background: linear-gradient(90deg, rgba(75, 163, 166, 0.14) 0%, rgba(17, 29, 40, 0) 45%), var(--card-surface);
+    color: var(--text);
+  }
+  .block-3b {
+    border-left: 3.5px solid var(--accent-3b);
+    background: linear-gradient(90deg, rgba(109, 176, 155, 0.14) 0%, rgba(17, 29, 40, 0) 45%), var(--card-surface);
+    color: var(--text);
+  }
+  .block-4 {
+    border-left: 3.5px solid var(--accent-4);
+    background: linear-gradient(90deg, rgba(232, 174, 71, 0.13) 0%, rgba(17, 29, 40, 0) 45%), var(--card-surface);
+    color: var(--text);
+  }
+  .block-5 {
+    border-left: 3.5px solid var(--accent-5);
+    background: linear-gradient(90deg, rgba(224, 109, 43, 0.14) 0%, rgba(17, 29, 40, 0) 45%), var(--card-surface);
+    color: var(--text);
+  }
 
   .section .section-title { color: var(--text); }
   .section label, .section .hint { color: var(--text-sec); }
@@ -228,8 +304,76 @@
   }
   .section input::placeholder { color: var(--placeholder); }
   .section select:focus, .section input:focus { border-color: var(--input-focus); }
-  .section input[type="checkbox"] { accent-color: #F3F6F8; }
-  .section input[type="range"] { accent-color: #DCE8E9; }
+  .section input[type="checkbox"] { accent-color: #7EC4CF; }
+  .section input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 5px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.14);
+    outline: none;
+    cursor: pointer;
+    margin: 0;
+  }
+  .section input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #F8FAFC;
+    border: 2px solid #0C141B;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.65);
+    cursor: grab;
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .section input[type="range"]::-webkit-slider-thumb:hover {
+    transform: scale(1.14);
+  }
+  .section input[type="range"]::-webkit-slider-thumb:active {
+    cursor: grabbing;
+    box-shadow: 0 0 0 3px rgba(243, 246, 248, 0.20), 0 1px 5px rgba(0, 0, 0, 0.65);
+  }
+  .bipolar-range-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  .bipolar-range-wrap::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 1.5px;
+    height: 11px;
+    transform: translate(-50%, -50%);
+    background: rgba(243, 246, 248, 0.34);
+    border-radius: 1px;
+    pointer-events: none;
+    z-index: 1;
+  }
+  .bipolar-range-wrap input[type="range"] {
+    position: relative;
+    z-index: 2;
+  }
+  #adjBrightness {
+    background: linear-gradient(90deg, #10161D 0%, #586672 50%, #F3F6F8 100%);
+  }
+  #adjContrast {
+    background: linear-gradient(90deg, #5A646E 0%, #3E4B56 48%, #9EB0BE 78%, #F4F7FA 100%);
+  }
+  #adjVibrance {
+    background: linear-gradient(90deg, #525C64 0%, #68747E 45%, #3B9AB2 66%, #E8AE47 84%, #E06D2B 100%);
+  }
+  #vibAdjItem {
+    transition: opacity 0.15s;
+  }
+  #vibAdjItem.sat-dimmed {
+    opacity: 0.42;
+  }
 
   /* Language footer bar inside sidebar */
   .sidebar-lang-row {
@@ -298,8 +442,12 @@
   }
   .adj-val {
     font-variant-numeric: tabular-nums;
-    color: var(--amber-accent);
+    color: var(--muted);
     font-weight: 600;
+    transition: color 0.12s;
+  }
+  .adj-val.modified {
+    color: var(--amber-accent);
   }
   .dim-readout {
     font-size: 11px;
@@ -932,16 +1080,19 @@
       </div>
 
       <div class="section block-3">
-        <div class="section-title" data-i18n="scaleRotate">Scale &amp; Rotate</div>
+        <div class="section-head">
+          <div class="section-title" data-i18n="scaleRotate">Scale &amp; Rotate</div>
+          <button type="button" class="mini-btn" id="btnResetScale" data-i18n="reset">Reset</button>
+        </div>
         <div class="row">
           <button id="btnFill" data-i18n="fillPaper">Fill Paper</button>
-          <button id="btnFit" data-i18n="fitEntire">Fit Entire</button>
+          <button id="btnFit" data-i18n="fitEntire">Fit (100%)</button>
           <button id="btnCenter" data-i18n="center">Center</button>
         </div>
         <div class="adj-item">
           <div class="adj-head">
             <span data-i18n="scaleLabel">Scale:</span>
-            <span class="adj-val"><span id="scaleVal">100</span>%</span>
+            <span class="adj-val modified"><span id="scaleVal">100</span>%</span>
           </div>
           <div class="step-slider-row">
             <button type="button" class="step-btn" id="btnScaleMinus" data-i18n-title="scaleMinusTitle" title="Decrease scale by 1%">−</button>
@@ -986,7 +1137,9 @@
           </div>
           <div class="step-slider-row">
             <button type="button" class="step-btn" id="btnBrightMinus">−</button>
-            <input type="range" id="adjBrightness" min="-100" max="100" step="1" value="0" />
+            <div class="bipolar-range-wrap">
+              <input type="range" id="adjBrightness" min="-100" max="100" step="1" value="0" />
+            </div>
             <button type="button" class="step-btn" id="btnBrightPlus">+</button>
           </div>
         </div>
@@ -997,19 +1150,23 @@
           </div>
           <div class="step-slider-row">
             <button type="button" class="step-btn" id="btnContrastMinus">−</button>
-            <input type="range" id="adjContrast" min="-100" max="100" step="1" value="0" />
+            <div class="bipolar-range-wrap">
+              <input type="range" id="adjContrast" min="-100" max="100" step="1" value="0" />
+            </div>
             <button type="button" class="step-btn" id="btnContrastPlus">+</button>
           </div>
         </div>
-        <div class="adj-item">
+        <div class="adj-item" id="vibAdjItem">
           <div class="adj-head">
-            <span data-i18n="saturation">Saturation</span>
-            <span class="adj-val" id="valSaturation">0</span>
+            <span data-i18n="vibrance">Vibrance</span>
+            <span class="adj-val" id="valVibrance">0</span>
           </div>
           <div class="step-slider-row">
-            <button type="button" class="step-btn" id="btnSatMinus">−</button>
-            <input type="range" id="adjSaturation" min="-100" max="100" step="1" value="0" />
-            <button type="button" class="step-btn" id="btnSatPlus">+</button>
+            <button type="button" class="step-btn" id="btnVibMinus">−</button>
+            <div class="bipolar-range-wrap">
+              <input type="range" id="adjVibrance" min="-100" max="100" step="1" value="0" />
+            </div>
+            <button type="button" class="step-btn" id="btnVibPlus">+</button>
           </div>
         </div>
         <button type="button" id="btnBW" data-i18n="bwToggle">Black &amp; White</button>
@@ -1018,17 +1175,11 @@
       <div class="section block-5">
         <div class="section-head">
           <div class="section-title" data-i18n="photoEnhance">Photo Enhance</div>
-          <button type="button" class="mini-btn" id="btnApiKey" data-i18n="apiKeyBtn">API Key</button>
+          <button type="button" class="mini-btn" id="btnApiKey" data-i18n="apiKeyBtn">Settings</button>
         </div>
         <div class="enhance-actions">
           <button type="button" id="btnLocalEnhance" data-i18n="autoEnhanceBtn" data-i18n-title="autoEnhanceTitle">Auto Enhance (Free)</button>
-          <div class="ai-row">
-            <button type="button" class="ai-main-btn" id="btnAiEnhance" data-i18n="aiRestoreBtn" data-i18n-title="aiRestoreTitle">AI Restore (Gemini)</button>
-            <select id="aiResSelect" class="res-select" title="Gemini Output Resolution">
-              <option value="2K" selected>2K</option>
-              <option value="4K">4K</option>
-            </select>
-          </div>
+          <button type="button" id="btnAiEnhance" data-i18n="aiRestoreBtn" data-i18n-title="aiRestoreTitle">AI Restore (Gemini)</button>
           <button type="button" id="btnAiRevert" style="display:none;" data-i18n="revertOriginal">Revert to Original</button>
         </div>
         <div class="enhance-status" id="enhanceStatus"></div>
@@ -1050,13 +1201,33 @@
     </div>
 
     <div class="sidebar-footer">
-      <button class="primary" id="btnOpenPreview" data-i18n="openInPreview">Open in Preview</button>
-      <div class="hint" data-i18n="previewHint">Best for printer paper adjustment presets (Matte / Ultra Glossy) and fine tuning.</div>
+      <button class="primary btn-with-icon" id="btnOpenPreview">
+        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+        <span data-i18n="openInPreview">Preview &amp; Print</span>
+      </button>
+      <div class="hint" data-i18n="previewHint">Opens macOS Preview to print with printer paper presets (Matte / Ultra Glossy) and fine tuning.</div>
       <div class="row">
-        <button class="secondary-cta" id="btnPrint" data-i18n="printCmd">Print… (⌘P)</button>
-        <button id="btnExportPng" data-i18n="savePng">Save 300 DPI PNG</button>
+        <button class="secondary-cta btn-with-icon" id="btnPrint">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 6 2 18 2 18 9"/>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+            <rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          <span id="btnPrintLabel" data-i18n="printCmd">Direct Print (⌘P)</span>
+        </button>
+        <button class="btn-with-icon" id="btnExportPng">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          <span data-i18n="savePng">Save 300 DPI PNG</span>
+        </button>
       </div>
-      <div class="hint" data-i18n="printHint">Direct Cmd + P sends exact 300 DPI millimeter layouts straight to your printer with zero extra margins.</div>
+      <div class="hint" data-i18n="printHint">Direct Print sends exact 300 DPI millimeter sheets straight to your printer with zero extra margins.</div>
     </div>
   </aside>
 
@@ -1122,6 +1293,13 @@
   <div class="modal-card">
     <h2 class="modal-title" id="apiModalTitle" data-i18n="apiModalTitle">Gemini API Key (AI Restore)</h2>
     <p class="modal-desc" data-i18n="apiModalDesc">Auto Enhance is always free and offline. For heavy restoration of old or blurry photos via Gemini Nano Banana 2.1, paste your own Gemini API key below. Note: Google requires a billing-enabled project in Google AI Studio for image generation models.</p>
+    <div class="modal-field">
+      <span class="modal-field-label" data-i18n="aiResLabel">Output Resolution</span>
+      <div class="res-toggle" role="group">
+        <button type="button" id="btnRes2K" class="active" data-i18n="aiRes2K">2K (Fast, A5 / A4)</button>
+        <button type="button" id="btnRes4K" data-i18n="aiRes4K">4K (Max 300 DPI, A4 / A3)</button>
+      </div>
+    </div>
     <button type="button" class="modal-link" id="btnOpenAiStudio" data-i18n="apiModalLink">Get a key in Google AI Studio</button>
     <input type="password" id="apiKeyInput" data-i18n-placeholder="apiModalPlaceholder" placeholder="AIza..." autocomplete="off" />
     <div class="modal-status" id="apiKeyModalStatus"></div>
@@ -1164,6 +1342,9 @@ const nativeState = {
   maskedKey: '',
   appVersion: '1.1.0',
   arch: 'arm64',
+  aiResolution: (function () {
+    try { return localStorage.getItem('paperframe.aiRes') === '4K' ? '4K' : '2K'; } catch (_) { return '2K'; }
+  })(),
   updatePayload: null,
   enhanceBusy: false,
   pendingEnhanceReq: null,
@@ -1262,13 +1443,24 @@ function createPhotoSlot(imgObj) {
     rotDeg: 0,
     brightness: 0,
     contrast: 0,
-    saturation: 0,
-    bw: false
+    vibrance: 0,
+    bw: false,
+    _vibBaseCanvas: null,
+    _vibBaseSrc: null,
+    _vibCacheKey: null,
+    _vibCacheUrl: null
   };
 }
 
 function clonePhotoSlot(slot) {
-  return slot ? { ...slot } : null;
+  if (!slot) return null;
+  return {
+    ...slot,
+    _vibBaseCanvas: null,
+    _vibBaseSrc: null,
+    _vibCacheKey: null,
+    _vibCacheUrl: null
+  };
 }
 
 function curPage() {
@@ -1297,15 +1489,10 @@ function buildFilterString(s) {
   if (!s) return 'none';
   const b = Math.max(0.1, 1 + (s.brightness || 0) / 100);
   const c = Math.max(0.1, 1 + (s.contrast || 0) / 100);
-  const sat = s.bw ? 0 : Math.max(0, 1 + (s.saturation || 0) / 100);
   const parts = [];
   if (Math.abs(b - 1) > 0.001) parts.push(`brightness(${b.toFixed(3)})`);
   if (Math.abs(c - 1) > 0.001) parts.push(`contrast(${c.toFixed(3)})`);
-  if (s.bw) {
-    parts.push('grayscale(100%)');
-  } else if (Math.abs(sat - 1) > 0.001) {
-    parts.push(`saturate(${sat.toFixed(3)})`);
-  }
+  if (s.bw) parts.push('grayscale(100%)');
   return parts.length > 0 ? parts.join(' ') : 'none';
 }
 
@@ -1332,18 +1519,11 @@ function supportsCanvasFilter() {
   return cachedCanvasFilterSupport;
 }
 
-function createFilteredOffscreenCanvas(img, slot) {
-  const off = document.createElement('canvas');
-  off.width = img.naturalWidth || img.width;
-  off.height = img.naturalHeight || img.height;
-  const octx = off.getContext('2d');
-  octx.drawImage(img, 0, 0, off.width, off.height);
-
-  const imgData = octx.getImageData(0, 0, off.width, off.height);
+function applyPixelAdjustments(imgData, slot) {
   const data = imgData.data;
   const b = Math.max(0.1, 1 + (slot.brightness || 0) / 100);
   const c = Math.max(0.1, 1 + (slot.contrast || 0) / 100);
-  const sat = slot.bw ? 0 : Math.max(0, 1 + (slot.saturation || 0) / 100);
+  const vib = slot.vibrance || 0;
 
   for (let i = 0; i < data.length; i += 4) {
     let r = data[i] * b;
@@ -1354,25 +1534,94 @@ function createFilteredOffscreenCanvas(img, slot) {
     g = (g - 127.5) * c + 127.5;
     bl = (bl - 127.5) * c + 127.5;
 
-    if (slot.bw || Math.abs(sat - 1) > 0.001) {
+    if (slot.bw) {
       const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
-      if (slot.bw) {
-        r = lum;
-        g = lum;
-        bl = lum;
-      } else {
-        r = lum + (r - lum) * sat;
-        g = lum + (g - lum) * sat;
-        bl = lum + (bl - lum) * sat;
-      }
+      r = lum;
+      g = lum;
+      bl = lum;
+    } else if (vib > 0) {
+      const maxC = Math.max(r, g, bl);
+      const minC = Math.min(r, g, bl);
+      const satNorm = Math.min(1, Math.max(0, (maxC - minC) / 255));
+      // Protect warm skin tones and already vivid areas from oversaturating
+      const skinWeight = (r > g && g > bl && (r - bl) > 15) ? 0.55 : 1.0;
+      const boost = 1 + (vib / 100) * (1 - satNorm) * 1.45 * skinWeight;
+      const avg = (r + g + bl) / 3;
+      r = avg + (r - avg) * boost;
+      g = avg + (g - avg) * boost;
+      bl = avg + (bl - avg) * boost;
+    } else if (vib < 0) {
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      const factor = Math.max(0, 1 + vib / 100);
+      r = lum + (r - lum) * factor;
+      g = lum + (g - lum) * factor;
+      bl = lum + (bl - lum) * factor;
     }
 
     data[i] = r < 0 ? 0 : (r > 255 ? 255 : r);
     data[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
     data[i + 2] = bl < 0 ? 0 : (bl > 255 ? 255 : bl);
   }
+}
+
+function createFilteredOffscreenCanvas(img, slot) {
+  const off = document.createElement('canvas');
+  off.width = img.naturalWidth || img.width;
+  off.height = img.naturalHeight || img.height;
+  const octx = off.getContext('2d');
+  octx.drawImage(img, 0, 0, off.width, off.height);
+
+  const imgData = octx.getImageData(0, 0, off.width, off.height);
+  applyPixelAdjustments(imgData, slot);
   octx.putImageData(imgData, 0, 0);
   return off;
+}
+
+function getVibrancePreviewSrc(slot) {
+  if (!slot || slot.bw || !(slot.vibrance || 0)) {
+    return { src: slot ? slot.src : '', useCssFilter: true };
+  }
+  const key = `${slot.src.length}:${slot.brightness || 0}:${slot.contrast || 0}:${slot.vibrance || 0}`;
+  if (slot._vibBaseSrc === slot.src && slot._vibCacheKey === key && slot._vibCacheUrl) {
+    return { src: slot._vibCacheUrl, useCssFilter: false };
+  }
+
+  if (slot._vibBaseSrc !== slot.src || !slot._vibBaseCanvas) {
+    const expectedSrc = slot.src;
+    slot._vibBaseSrc = expectedSrc;
+    slot._vibBaseCanvas = null;
+    slot._vibCacheKey = null;
+    slot._vibCacheUrl = null;
+    const loader = new Image();
+    loader.onload = () => {
+      if (slot.src !== expectedSrc) return;
+      const maxSide = 900;
+      const nw = loader.naturalWidth || loader.width;
+      const nh = loader.naturalHeight || loader.height;
+      const ratio = Math.max(nw, nh) > maxSide ? (maxSide / Math.max(nw, nh)) : 1;
+      const base = document.createElement('canvas');
+      base.width = Math.max(1, Math.round(nw * ratio));
+      base.height = Math.max(1, Math.round(nh * ratio));
+      base.getContext('2d').drawImage(loader, 0, 0, base.width, base.height);
+      slot._vibBaseCanvas = base;
+      renderPages();
+    };
+    loader.src = slot.src;
+    return { src: slot.src, useCssFilter: true };
+  }
+
+  const base = slot._vibBaseCanvas;
+  const work = document.createElement('canvas');
+  work.width = base.width;
+  work.height = base.height;
+  const wctx = work.getContext('2d');
+  wctx.drawImage(base, 0, 0);
+  const imgData = wctx.getImageData(0, 0, work.width, work.height);
+  applyPixelAdjustments(imgData, slot);
+  wctx.putImageData(imgData, 0, 0);
+  slot._vibCacheKey = key;
+  slot._vibCacheUrl = work.toDataURL('image/jpeg', 0.90);
+  return { src: slot._vibCacheUrl, useCssFilter: false };
 }
 
 function fitSlot(pageIdx, slotIdx, mode) {
@@ -1642,6 +1891,10 @@ window.paperframeEnhanceResult = function(payload) {
     slot.natW = nextImg.naturalWidth;
     slot.natH = nextImg.naturalHeight;
     slot.enhancedMode = req.mode;
+    slot._vibBaseCanvas = null;
+    slot._vibBaseSrc = null;
+    slot._vibCacheKey = null;
+    slot._vibCacheUrl = null;
     fitSlot(req.pageIdx, req.slotIdx, 'fill');
     if (req.pageIdx === state.currentPage && req.slotIdx === getActiveSlotIdx()) {
       syncInputs();
@@ -1935,8 +2188,9 @@ function renderPages() {
       if (s) {
         const img = document.createElement('img');
         img.className = 'art-img';
-        img.src = s.src;
-        img.style.filter = buildFilterString(s);
+        const preview = getVibrancePreviewSrc(s);
+        img.src = preview.src;
+        img.style.filter = preview.useCssFilter ? buildFilterString(s) : 'none';
 
         if (s.natW && s.natH) {
           const rot90 = Math.abs(s.rotDeg % 180) === 90;
@@ -2134,10 +2388,27 @@ function setEnhanceStatus(msg, isError) {
   el.className = 'enhance-status visible' + (isError ? ' error' : '');
 }
 
+function updateScaleTrackFill(val) {
+  const min = 10;
+  const max = 400;
+  const clamped = Math.max(min, Math.min(max, Number(val) || 100));
+  const pct = ((clamped - min) / (max - min)) * 100;
+  document.getElementById('scaleRange').style.background =
+    `linear-gradient(90deg, #4BA3A6 0%, #4BA3A6 ${pct.toFixed(1)}%, rgba(255, 255, 255, 0.14) ${pct.toFixed(1)}%, rgba(255, 255, 255, 0.14) 100%)`;
+}
+
+function setAdjReadout(elId, val) {
+  const el = document.getElementById(elId);
+  const n = Math.round(val || 0);
+  el.textContent = formatSigned(n);
+  el.classList.toggle('modified', n !== 0);
+}
+
 function syncInputs() {
   const s = curSlot();
   if (!s) {
     document.getElementById('scaleRange').value = 100;
+    updateScaleTrackFill(100);
     document.getElementById('scaleNum').value = 100;
     document.getElementById('scaleVal').textContent = 100;
     document.getElementById('rotNum').value = 0;
@@ -2145,16 +2416,18 @@ function syncInputs() {
     document.getElementById('offY').value = 0;
     document.getElementById('adjBrightness').value = 0;
     document.getElementById('adjContrast').value = 0;
-    document.getElementById('adjSaturation').value = 0;
-    document.getElementById('valBrightness').textContent = '0';
-    document.getElementById('valContrast').textContent = '0';
-    document.getElementById('valSaturation').textContent = '0';
+    document.getElementById('adjVibrance').value = 0;
+    setAdjReadout('valBrightness', 0);
+    setAdjReadout('valContrast', 0);
+    setAdjReadout('valVibrance', 0);
+    document.getElementById('vibAdjItem').classList.remove('sat-dimmed');
     document.getElementById('btnBW').classList.remove('active');
     document.getElementById('btnBW').textContent = t('bwToggle');
     updateEnhanceButtonsState();
     return;
   }
   document.getElementById('scaleRange').value = s.scalePct;
+  updateScaleTrackFill(s.scalePct);
   document.getElementById('scaleNum').value = s.scalePct;
   document.getElementById('scaleVal').textContent = s.scalePct;
   document.getElementById('rotNum').value = s.rotDeg;
@@ -2162,10 +2435,11 @@ function syncInputs() {
   document.getElementById('offY').value = s.yMm;
   document.getElementById('adjBrightness').value = s.brightness || 0;
   document.getElementById('adjContrast').value = s.contrast || 0;
-  document.getElementById('adjSaturation').value = s.saturation || 0;
-  document.getElementById('valBrightness').textContent = formatSigned(s.brightness);
-  document.getElementById('valContrast').textContent = formatSigned(s.contrast);
-  document.getElementById('valSaturation').textContent = formatSigned(s.saturation);
+  document.getElementById('adjVibrance').value = s.vibrance || 0;
+  setAdjReadout('valBrightness', s.brightness);
+  setAdjReadout('valContrast', s.contrast);
+  setAdjReadout('valVibrance', s.vibrance);
+  document.getElementById('vibAdjItem').classList.toggle('sat-dimmed', Boolean(s.bw));
   const bwBtn = document.getElementById('btnBW');
   bwBtn.classList.toggle('active', Boolean(s.bw));
   bwBtn.textContent = s.bw ? t('bwActive') : t('bwToggle');
@@ -2228,19 +2502,20 @@ async function renderPageToDataURL(p) {
     const cx = sx + sw / 2 + (s.xMm / rect.w) * sw;
     const cy = sy + sh / 2 + (s.yMm / rect.h) * sh;
 
+    const needsVibrance = !s.bw && (s.vibrance || 0) !== 0;
     const filterStr = buildFilterString(s);
-    const needsFilter = filterStr !== 'none';
+    const needsAnyAdj = needsVibrance || filterStr !== 'none';
 
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate((s.rotDeg * Math.PI) / 180);
-    if (needsFilter && canFilter) {
+    if (needsAnyAdj && (needsVibrance || !canFilter)) {
+      const filteredCanvas = createFilteredOffscreenCanvas(img, s);
+      ctx.drawImage(filteredCanvas, -dispW_px / 2, -dispH_px / 2, dispW_px, dispH_px);
+    } else if (needsAnyAdj && canFilter) {
       ctx.filter = filterStr;
       ctx.drawImage(img, -dispW_px / 2, -dispH_px / 2, dispW_px, dispH_px);
       ctx.filter = 'none';
-    } else if (needsFilter) {
-      const filteredCanvas = createFilteredOffscreenCanvas(img, s);
-      ctx.drawImage(filteredCanvas, -dispW_px / 2, -dispH_px / 2, dispW_px, dispH_px);
     } else {
       ctx.drawImage(img, -dispW_px / 2, -dispH_px / 2, dispW_px, dispH_px);
     }
@@ -2265,9 +2540,10 @@ window.paperframeRequestPrint = async function() {
     return;
   }
   const btn = document.getElementById('btnPrint');
+  const lbl = document.getElementById('btnPrintLabel');
   btn.disabled = true;
-  const orig = btn.textContent;
-  btn.textContent = t('preparingPrint');
+  const orig = lbl.textContent;
+  lbl.textContent = t('preparingPrint');
   try {
     const rendered = [];
     for (const p of state.pages) {
@@ -2287,7 +2563,7 @@ window.paperframeRequestPrint = async function() {
     }
   } finally {
     btn.disabled = !hasAnyPhoto();
-    btn.textContent = orig;
+    lbl.textContent = orig;
   }
 };
 
@@ -2364,7 +2640,7 @@ async function runEnhance(mode) {
 
   const pageIdx = state.currentPage;
   const slotIdx = getActiveSlotIdx();
-  const resolution = document.getElementById('aiResSelect').value || '2K';
+  const resolution = nativeState.aiResolution || '2K';
   const requestId = `enh-${++enhanceSeq}`;
 
   nativeState.enhanceBusy = true;
@@ -2416,6 +2692,10 @@ function revertEnhancement() {
   s.originalNatW = 0;
   s.originalNatH = 0;
   s.enhancedMode = null;
+  s._vibBaseCanvas = null;
+  s._vibBaseSrc = null;
+  s._vibCacheKey = null;
+  s._vibCacheUrl = null;
 
   fitSlot(pageIdx, slotIdx, 'fill');
   setEnhanceStatus('', false);
@@ -2423,8 +2703,20 @@ function revertEnhancement() {
   renderPages();
 }
 
+function syncAiResButtons() {
+  document.getElementById('btnRes2K').classList.toggle('active', nativeState.aiResolution === '2K');
+  document.getElementById('btnRes4K').classList.toggle('active', nativeState.aiResolution === '4K');
+}
+
+function setAiResolution(res) {
+  nativeState.aiResolution = res === '4K' ? '4K' : '2K';
+  try { localStorage.setItem('paperframe.aiRes', nativeState.aiResolution); } catch (_) {}
+  syncAiResButtons();
+}
+
 function openApiKeyModal() {
   updateApiKeyIndicators();
+  syncAiResButtons();
   document.getElementById('apiKeyInput').value = '';
   document.getElementById('apiKeyModal').classList.add('open');
   setTimeout(() => document.getElementById('apiKeyInput').focus(), 40);
@@ -2595,8 +2887,17 @@ document.getElementById('rotNum').addEventListener('input', (e) => {
 document.getElementById('btnRotL').addEventListener('click', () => { const s = curSlot(); if (!s) return; s.rotDeg -= 90; syncInputs(); renderPages(); });
 document.getElementById('btnRotR').addEventListener('click', () => { const s = curSlot(); if (!s) return; s.rotDeg += 90; syncInputs(); renderPages(); });
 document.getElementById('btnRot0').addEventListener('click', () => { const s = curSlot(); if (!s) return; s.rotDeg = 0; syncInputs(); renderPages(); });
+document.getElementById('btnResetScale').addEventListener('click', () => {
+  const s = curSlot(); if (!s) return;
+  s.scalePct = 100;
+  s.rotDeg = 0;
+  s.xMm = 0;
+  s.yMm = 0;
+  syncInputs();
+  renderPages();
+});
 
-// Image adjustments (brightness, contrast, saturation, black & white)
+// Image adjustments (brightness, contrast, vibrance, black & white)
 function setAdjustment(field, value) {
   const s = curSlot(); if (!s) return;
   s[field] = Math.max(-100, Math.min(100, Math.round(value)));
@@ -2609,13 +2910,16 @@ function stepAdjustment(field, delta) {
 }
 document.getElementById('adjBrightness').addEventListener('input', (e) => setAdjustment('brightness', parseFloat(e.target.value)));
 document.getElementById('adjContrast').addEventListener('input', (e) => setAdjustment('contrast', parseFloat(e.target.value)));
-document.getElementById('adjSaturation').addEventListener('input', (e) => setAdjustment('saturation', parseFloat(e.target.value)));
+document.getElementById('adjVibrance').addEventListener('input', (e) => setAdjustment('vibrance', parseFloat(e.target.value)));
+document.getElementById('adjBrightness').addEventListener('dblclick', () => setAdjustment('brightness', 0));
+document.getElementById('adjContrast').addEventListener('dblclick', () => setAdjustment('contrast', 0));
+document.getElementById('adjVibrance').addEventListener('dblclick', () => setAdjustment('vibrance', 0));
 document.getElementById('btnBrightMinus').addEventListener('click', () => stepAdjustment('brightness', -1));
 document.getElementById('btnBrightPlus').addEventListener('click', () => stepAdjustment('brightness', 1));
 document.getElementById('btnContrastMinus').addEventListener('click', () => stepAdjustment('contrast', -1));
 document.getElementById('btnContrastPlus').addEventListener('click', () => stepAdjustment('contrast', 1));
-document.getElementById('btnSatMinus').addEventListener('click', () => stepAdjustment('saturation', -1));
-document.getElementById('btnSatPlus').addEventListener('click', () => stepAdjustment('saturation', 1));
+document.getElementById('btnVibMinus').addEventListener('click', () => stepAdjustment('vibrance', -1));
+document.getElementById('btnVibPlus').addEventListener('click', () => stepAdjustment('vibrance', 1));
 document.getElementById('btnBW').addEventListener('click', () => {
   const s = curSlot(); if (!s) return;
   s.bw = !s.bw;
@@ -2626,17 +2930,19 @@ document.getElementById('btnResetAdj').addEventListener('click', () => {
   const s = curSlot(); if (!s) return;
   s.brightness = 0;
   s.contrast = 0;
-  s.saturation = 0;
+  s.vibrance = 0;
   s.bw = false;
   syncInputs();
   renderPages();
 });
 
-// Photo Enhance buttons & API key modal
+// Photo Enhance buttons & AI Settings modal
 document.getElementById('btnLocalEnhance').addEventListener('click', () => runEnhance('local'));
 document.getElementById('btnAiEnhance').addEventListener('click', () => runEnhance('gemini'));
 document.getElementById('btnAiRevert').addEventListener('click', revertEnhancement);
 document.getElementById('btnApiKey').addEventListener('click', openApiKeyModal);
+document.getElementById('btnRes2K').addEventListener('click', () => setAiResolution('2K'));
+document.getElementById('btnRes4K').addEventListener('click', () => setAiResolution('4K'));
 document.getElementById('btnApiCancel').addEventListener('click', closeApiKeyModal);
 document.getElementById('apiKeyModal').addEventListener('click', (e) => {
   if (e.target.id === 'apiKeyModal') closeApiKeyModal();

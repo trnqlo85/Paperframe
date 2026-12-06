@@ -12,7 +12,7 @@ Paperframe makes it effortless to frame photos and artwork at exact centimeter a
 - **Exact cm & mm Dimensions & Live Rulers (`⌘R`)**: View live paper and active slot dimensions in both centimeters (`cm`) and millimeters (`mm`) in the sidebar and empty slots, plus Photoshop-style horizontal and vertical millimeter/centimeter rulers along the top and left edges of the sheet with live cursor hairlines (click the top-left `mm` / `cm` corner to switch units, or press `⌘R` to toggle).
 - **Precision Framing & Scaling**: Drag to pan, scroll to zoom, nudge in `0.5 mm` or `5 mm` steps, or fine-tune scale in exact **1% increments** with the `−` and `+` buttons.
 - **Individual Slot Delete & Reset All**: Hover or select any slot and click the `×` button or press `Delete` / `Backspace` on your keyboard to clear just that photo without disturbing the other half, or click **Reset All** (`⇧⌘R`) to clear everything back to defaults.
-- **Essential Image Adjustments**: Left-sidebar sliders and `−` / `+` fine-tuning step buttons for **Brightness**, **Contrast**, **Saturation**, a one-click **Black & White** toggle, and a quick **Reset** button.
+- **Essential Image Adjustments**: Left-sidebar sliders and `−` / `+` fine-tuning step buttons for **Brightness**, **Contrast**, **Vibrance** (skin-tone-safe smart color boost), a one-click **Black & White** toggle, and quick **Reset** buttons.
 - **Photo Enhance (Free Offline + Optional Gemini AI Restore)**:
   - **Auto Enhance (Free)**: Instant, 100% offline photo enhancement powered by macOS Core Image (auto-balances exposure, contrast, color, noise, and print sharpness with zero setup).
   - **AI Restore (Gemini)**: Optional one-click restoration using your own Gemini API key (`gemini-nano-banana-2.1` at `2K` or `4K`) to clean up and sharpen old, blurry, or low-resolution photos for 300 DPI printing while preserving faces, composition, and colors.
@@ -23,7 +23,7 @@ Paperframe makes it effortless to frame photos and artwork at exact centimeter a
 - **Built-In Update Notifications**: Checks GitHub Releases once per day (optional, toggleable in the menu bar) and shows an in-app download banner when a newer version is published.
 - **Lightweight Native App**: Built with Swift, Cocoa, Core Image, and WebKit with zero Electron overhead.
 
-## Direct Print (`Cmd + P`) vs. Open in Preview
+## Preview & Print vs. Direct Print (`Cmd + P`)
 
 Solving macOS print-sizing friction was one of the main reasons Paperframe was created.
 
@@ -31,15 +31,15 @@ When you print an image directly from Apple **Preview**, macOS often applies aut
 
 Paperframe avoids that problem by giving you two distinct workflows:
 
-1. **Direct Print (`⌘P`) inside Paperframe**: Composes a true **300 DPI** page at your exact millimeter dimensions, sets zero margins and `1.0` scaling in `NSPrintInfo`, and sends the layout straight to the macOS print dialog so `148.5 × 210 mm` prints at true physical size.
-2. **Open in Preview**: Exports the already-composed 300 DPI sheet and opens it in Apple Preview. This is featured first in the sidebar for times when you want to browse **printer paper adjustment presets** (such as Matte, Ultra Glossy, or ICC profiles) or fine-tune driver-specific print dialog options on top of your finished layout.
+1. **Preview & Print (`⇧⌘P`)**: Exports the already-composed 300 DPI sheet and opens it in Apple Preview. This is featured first in the sidebar for times when you want to print using **printer paper adjustment presets** (such as Matte, Ultra Glossy, or ICC profiles) or fine-tune driver-specific print dialog options on top of your finished layout.
+2. **Direct Print (`⌘P`) inside Paperframe**: Composes a true **300 DPI** page at your exact millimeter dimensions, sets zero margins and `1.0` scaling in `NSPrintInfo`, and sends the layout straight to the macOS print dialog so `148.5 × 210 mm` prints at true physical size.
 
 ## Screenshots
 
 ### 2× A5 on A4 Landscape
 ![2× A5 on A4 Layout](docs/screenshot-2up-a5.png)
 
-### 2× A4 on A3 with Independent Framing & Caption
+### 2× A4 on A3 with Independent Framing & Adjustments
 ![2× A4 on A3 Layout](docs/screenshot-2up-a4-a3.png)
 
 ### Single-Page Framing (A4 Portrait)
@@ -89,8 +89,8 @@ Paperframe works offline by default (including framing, adjustments, 300 DPI pri
 | Shortcut | Action |
 | --- | --- |
 | `⌘O` | Open images |
-| `⇧⌘P` | Open current sheet in Preview |
-| `⌘P` | Print (300 DPI native dialog) |
+| `⇧⌘P` | Preview & Print (open current sheet in macOS Preview) |
+| `⌘P` | Direct Print (300 DPI native dialog) |
 | `⌘S` | Save current sheet as 300 DPI PNG |
 | `⇧⌘R` | Reset All (clear slots and restore defaults) |
 | `⌘R` | Show or hide top and left millimeter/centimeter rulers |
