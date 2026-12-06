@@ -7,18 +7,21 @@
 <style id="dynamic-page-style"></style>
 <style>
   :root {
-    /* 5-step dark studio block palette (top -> bottom) */
-    --ocean-deep: #153D5A;
-    --cerulean:   #1A5168;
-    --teal:       #244F52;
-    --amber:      #61451F;
-    --terracotta: #6F371E;
+    /* Studio dark palette: deep midnight blue -> ocean -> cerulean -> teal -> olive -> amber -> terracotta */
+    --midnight-blue: #102C44;
+    --ocean-deep:    #163F5E;
+    --cerulean:      #1C5972;
+    --teal:          #244F52;
+    --teal-amber:    #3B4F43;
+    --amber:         #61451F;
+    --terracotta:    #6F371E;
 
     /* Primary CTA & subtle studio accents */
     --cta-bg:        #823F20;
     --cta-hover:     #924826;
     --cta-active:    #6F341A;
     --amber-accent:  #D8A85A;
+    --danger-hover:  rgba(210, 68, 56, 0.96);
 
     /* Chrome & surfaces */
     --bg:            #091016;
@@ -54,8 +57,8 @@
     font-size: 13px;
     overflow: hidden;
   }
-  body.drag-active .canvas-area::after {
-    content: "Drop images to add to Paperframe";
+  body.drag-active .canvas-stage::after {
+    content: attr(data-drop-label);
     position: absolute; inset: 16px;
     border: 2px dashed var(--amber-accent);
     border-radius: 16px;
@@ -66,27 +69,45 @@
   }
   .app {
     display: grid;
-    grid-template-columns: 320px 1fr;
+    grid-template-columns: 332px 1fr;
     height: 100vh;
   }
+
+  /* Sidebar layout: scrollable tools + pinned output footer */
   .sidebar {
     background: var(--sidebar-bg);
     border-right: 1px solid var(--chrome-border);
-    padding: 0 14px 14px 14px;
-    overflow-y: auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    height: 100vh;
+    min-height: 0;
   }
   .palette-strip {
     height: 3px;
-    margin: 0 -14px 0 -14px;
     flex: 0 0 3px;
     background: linear-gradient(90deg, #153D5A 0 20%, #1A5168 20% 40%, #244F52 40% 60%, #61451F 60% 80%, #6F371E 80% 100%);
   }
+  .sidebar-scroll {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 10px 14px 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 0;
+  }
+  .sidebar-footer {
+    flex: 0 0 auto;
+    padding: 10px 14px 12px 14px;
+    border-top: 1px solid var(--chrome-border);
+    background: rgba(9, 16, 22, 0.92);
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
   .header {
     display: flex; align-items: center; justify-content: space-between;
-    padding-bottom: 10px; border-bottom: 1px solid var(--chrome-border);
+    padding-bottom: 8px; border-bottom: 1px solid var(--chrome-border);
   }
   .brand {
     display: flex; align-items: center; gap: 8px;
@@ -108,7 +129,7 @@
   .section {
     border: 1px solid var(--card-border);
     border-radius: 12px;
-    padding: 11px 12px;
+    padding: 10px 11px;
     display: flex; flex-direction: column; gap: 8px;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
   }
@@ -116,21 +137,26 @@
     font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em;
     font-weight: 700;
   }
-  .row { display: flex; gap: 8px; align-items: center; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .row { display: flex; gap: 7px; align-items: center; }
   .row > * { flex: 1; }
   label { font-size: 12px; display: flex; flex-direction: column; gap: 4px; font-weight: 500; }
-  .inline-label { display: inline-block; }
-  select, input[type="number"], input[type="text"] {
+  select, input[type="number"], input[type="text"], input[type="password"] {
     width: 100%; padding: 6px 8px; border-radius: 7px;
     font-size: 12px;
     transition: border-color 0.15s, background 0.15s;
   }
-  select:focus, input[type="number"]:focus, input[type="text"]:focus {
+  select:focus, input[type="number"]:focus, input[type="text"]:focus, input[type="password"]:focus {
     outline: none;
   }
-  input[type="range"] { width: 100%; }
+  input[type="range"] { width: 100%; margin: 0; }
   button {
-    padding: 7px 10px; border-radius: 7px;
+    padding: 6px 10px; border-radius: 7px;
     background: #15212C; border: 1px solid rgba(243, 246, 248, 0.16); color: var(--text);
     cursor: pointer; font-size: 12px; font-weight: 500;
     transition: background 0.15s, border-color 0.15s;
@@ -138,76 +164,175 @@
   button:hover { background: #1E2E3D; border-color: rgba(243, 246, 248, 0.30); color: var(--text-strong); }
   button.primary {
     background: var(--cta-bg);
-    border: 1px solid rgba(243, 246, 248, 0.14);
+    border: 1px solid rgba(243, 246, 248, 0.18);
     color: var(--text-strong);
-    padding: 10px 14px; font-size: 13px; font-weight: 600;
+    padding: 9px 14px; font-size: 13px; font-weight: 600;
   }
   button.primary:hover {
     background: var(--cta-hover);
-    border-color: rgba(243, 246, 248, 0.28);
+    border-color: rgba(243, 246, 248, 0.32);
   }
   button.primary:active {
     background: var(--cta-active);
   }
-  button:disabled { opacity: 0.52; cursor: not-allowed; }
-
-  /* 5 solid dark-tier blocks in exact top-to-bottom reference order */
-  .block-1 { background: #153D5A; color: var(--text); }
-  .block-2 { background: #1A5168; color: var(--text); }
-  .block-3 { background: #244F52; color: var(--text); }
-  .block-4 { background: #61451F; color: var(--text); }
-  .block-5 { background: #6F371E; color: var(--text); }
-
-  /* Unified light typography, flat buttons, and recessed input wells across all 5 blocks */
-  .block-1 .section-title, .block-2 .section-title, .block-3 .section-title,
-  .block-4 .section-title, .block-5 .section-title {
-    color: var(--text);
+  button.secondary-cta {
+    background: #1A3347;
+    border: 1px solid rgba(243, 246, 248, 0.22);
+    color: var(--text-strong);
+    padding: 8px 12px; font-size: 12.5px; font-weight: 600;
   }
-  .block-1 label, .block-2 label, .block-3 label, .block-4 label, .block-5 label,
-  .block-1 .hint, .block-2 .hint, .block-3 .hint, .block-4 .hint, .block-5 .hint {
-    color: var(--text-sec);
+  button.secondary-cta:hover {
+    background: #22425B;
+    border-color: rgba(243, 246, 248, 0.36);
   }
-  .block-1 button, .block-2 button, .block-3 button, .block-4 button, .block-5 button {
+  button.mini-btn {
+    padding: 3px 8px;
+    font-size: 11px;
+    border-radius: 6px;
+    flex: 0 0 auto;
+  }
+  button:disabled { opacity: 0.48; cursor: not-allowed; }
+
+  /* Smooth dark-blue to orange-red block progression from top to bottom */
+  .block-1  { background: var(--midnight-blue); color: var(--text); }
+  .block-1b { background: var(--ocean-deep);    color: var(--text); }
+  .block-2  { background: var(--cerulean);      color: var(--text); }
+  .block-3  { background: var(--teal);          color: var(--text); }
+  .block-3b { background: var(--teal-amber);    color: var(--text); }
+  .block-4  { background: var(--amber);         color: var(--text); }
+  .block-5  { background: var(--terracotta);    color: var(--text); }
+
+  .section .section-title { color: var(--text); }
+  .section label, .section .hint { color: var(--text-sec); }
+  .section button {
     background: var(--btn-rest-bg);
     border: 1px solid var(--btn-rest-border);
     color: var(--text);
   }
-  .block-1 button:hover, .block-2 button:hover, .block-3 button:hover,
-  .block-4 button:hover, .block-5 button:hover {
+  .section button:hover {
     background: var(--btn-hover-bg);
     border-color: var(--btn-hover-border);
     color: var(--text-strong);
   }
-  .block-1 button.active, .block-2 button.active, .block-3 button.active,
-  .block-4 button.active, .block-5 button.active {
+  .section button.active {
     background: var(--btn-active-bg);
     border-color: var(--btn-active-bg);
     color: var(--btn-active-fg);
     font-weight: 600;
   }
-  .block-1 select, .block-1 input[type="number"], .block-1 input[type="text"],
-  .block-2 select, .block-2 input[type="number"], .block-2 input[type="text"],
-  .block-3 select, .block-3 input[type="number"], .block-3 input[type="text"],
-  .block-4 select, .block-4 input[type="number"], .block-4 input[type="text"],
-  .block-5 select, .block-5 input[type="number"], .block-5 input[type="text"],
-  .block-5 input[type="color"] {
+  .section select, .section input[type="number"], .section input[type="text"],
+  .section input[type="password"], .section input[type="color"] {
     background: var(--input-bg);
     border: 1px solid var(--input-border);
     color: var(--text);
   }
-  .block-1 input::placeholder, .block-2 input::placeholder, .block-3 input::placeholder,
-  .block-4 input::placeholder, .block-5 input::placeholder {
-    color: var(--placeholder);
+  .section input::placeholder { color: var(--placeholder); }
+  .section select:focus, .section input:focus { border-color: var(--input-focus); }
+  .section input[type="checkbox"] { accent-color: #F3F6F8; }
+  .section input[type="range"] { accent-color: #DCE8E9; }
+
+  /* Language footer bar inside sidebar */
+  .sidebar-lang-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(243, 246, 248, 0.10);
   }
-  .block-1 select:focus, .block-1 input:focus,
-  .block-2 select:focus, .block-2 input:focus,
-  .block-3 select:focus, .block-3 input:focus,
-  .block-4 select:focus, .block-4 input:focus,
-  .block-5 select:focus, .block-5 input:focus {
-    border-color: var(--input-focus);
+  .sidebar-lang-label {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+    white-space: nowrap;
   }
-  .block-2 input[type="checkbox"] { accent-color: #F3F6F8; }
-  .block-3 input[type="range"] { accent-color: #DCE8E9; }
+  .sidebar-lang-select {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 12px;
+    background: rgba(7, 12, 17, 0.65);
+    border: 1px solid rgba(243, 246, 248, 0.18);
+    color: var(--text);
+    cursor: pointer;
+  }
+
+  /* Slider + fine-tune -/+ step controls */
+  .step-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .step-btn {
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 24px;
+  }
+  .step-slider-row input[type="range"] {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .adj-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .adj-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--text-sec);
+  }
+  .adj-val {
+    font-variant-numeric: tabular-nums;
+    color: var(--amber-accent);
+    font-weight: 600;
+  }
+  .dim-readout {
+    font-size: 11px;
+    color: var(--amber-accent);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  .enhance-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .ai-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .ai-row .ai-main-btn { flex: 1 1 auto; }
+  .ai-row select.res-select {
+    flex: 0 0 60px;
+    width: 60px;
+    padding: 6px 4px;
+    text-align: center;
+  }
+  .enhance-status {
+    font-size: 11px;
+    line-height: 1.35;
+    color: var(--amber-accent);
+    display: none;
+  }
+  .enhance-status.error { color: #FFB4AB; }
+  .enhance-status.visible { display: block; }
 
   .dpad {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px;
@@ -215,24 +340,39 @@
   }
   .dpad button { padding: 6px 0; font-size: 14px; }
 
+  /* Non-overlapping vertical canvas workspace */
   .canvas-area {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; overflow: auto; position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
     background: var(--bg);
   }
-  .toolbar-top {
-    position: absolute; top: 12px; right: 16px; left: 16px;
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    pointer-events: none; z-index: 10;
+  .canvas-topbar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 16px;
+    background: rgba(12, 20, 27, 0.94);
+    border-bottom: 1px solid var(--chrome-border);
+    z-index: 10;
   }
-  .toolbar-top > * { pointer-events: auto; }
+  .topbar-left, .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .pill {
-    background: rgba(15, 27, 36, 0.88);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(15, 27, 36, 0.9);
     border: 1px solid rgba(243, 246, 248, 0.14);
-    padding: 5px 10px; border-radius: 999px; font-size: 12px; color: #B6C7D1;
-    display: flex; gap: 8px; align-items: center;
+    padding: 4px 10px; border-radius: 999px; font-size: 12px; color: #B6C7D1;
+    display: flex; gap: 6px; align-items: center;
   }
   .layout-switcher {
     padding: 3px;
@@ -261,8 +401,77 @@
   #dimLabel {
     color: var(--amber-accent);
     font-weight: 500;
+    font-size: 11.5px;
+    font-variant-numeric: tabular-nums;
   }
   .pill button:not(.layout-btn) { padding: 3px 8px; border-radius: 999px; font-size: 11px; }
+  .reset-all-btn {
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: rgba(180, 56, 46, 0.24);
+    border: 1px solid rgba(255, 140, 128, 0.35);
+    color: #FFD9D4;
+  }
+  .reset-all-btn:hover {
+    background: rgba(196, 62, 50, 0.42);
+    border-color: rgba(255, 165, 155, 0.65);
+    color: #FFFFFF;
+  }
+
+  /* GitHub release update notification banner */
+  .update-banner {
+    flex: 0 0 auto;
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 16px;
+    background: rgba(21, 61, 90, 0.92);
+    border-bottom: 1px solid rgba(216, 168, 90, 0.45);
+    font-size: 12px;
+    color: var(--text-strong);
+  }
+  .update-banner.visible { display: flex; }
+  .update-banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .update-download-btn {
+    background: var(--amber-accent);
+    border-color: var(--amber-accent);
+    color: #0C141B;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+  }
+  .update-download-btn:hover {
+    background: #E5BA72;
+    border-color: #E5BA72;
+    color: #0C141B;
+  }
+  .update-dismiss-btn {
+    background: transparent;
+    border: 1px solid rgba(243, 246, 248, 0.25);
+    border-radius: 999px;
+    padding: 2px 8px;
+    font-size: 12px;
+  }
+
+  .canvas-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px 24px;
+    overflow: auto;
+    position: relative;
+  }
 
   .quick-layouts {
     display: flex;
@@ -305,15 +514,9 @@
     letter-spacing: 0.03em;
     text-transform: none;
   }
-  .section-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
 
   .empty-dropzone {
-    width: min(460px, 82%);
+    width: min(460px, 84%);
     aspect-ratio: 4 / 3;
     border: 2px dashed rgba(159, 177, 190, 0.34);
     border-radius: 18px;
@@ -328,30 +531,98 @@
     border-color: var(--amber-accent);
     background: rgba(21, 61, 90, 0.28);
   }
-  .empty-dropzone .icon {
-    display: flex; align-items: center; justify-content: center;
-  }
-  .empty-dropzone .title {
-    font-size: 15px; font-weight: 600; color: var(--text);
-  }
-  .empty-dropzone .sub {
-    font-size: 12px; color: var(--muted); line-height: 1.45;
-  }
+  .empty-dropzone .icon { display: flex; align-items: center; justify-content: center; }
+  .empty-dropzone .title { font-size: 15px; font-weight: 600; color: var(--text); }
+  .empty-dropzone .sub { font-size: 12px; color: var(--muted); line-height: 1.45; }
 
   .pages-wrap {
     display: flex; flex-direction: column; gap: 24px; align-items: center;
   }
+  .paper-frame {
+    display: inline-grid;
+    grid-template-columns: 26px auto;
+    grid-template-rows: 26px auto;
+    align-items: start;
+    justify-items: start;
+  }
+  .paper-frame.no-rulers {
+    display: block;
+  }
+  .paper-frame.hidden-page { display: none; }
+  .ruler-corner {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 4px 0 0 0;
+    background: #0E1821;
+    border: 1px solid rgba(243, 246, 248, 0.16);
+    border-right: 1px solid rgba(243, 246, 248, 0.22);
+    border-bottom: 1px solid rgba(243, 246, 248, 0.22);
+    color: var(--amber-accent);
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .ruler-corner:hover {
+    background: #172836;
+    color: var(--text-strong);
+  }
+  .ruler-h-wrap {
+    position: relative;
+    height: 26px;
+    background: #0E1821;
+    border-top: 1px solid rgba(243, 246, 248, 0.16);
+    border-right: 1px solid rgba(243, 246, 248, 0.16);
+    border-bottom: 1px solid rgba(243, 246, 248, 0.22);
+    overflow: hidden;
+    border-radius: 0 4px 0 0;
+  }
+  .ruler-v-wrap {
+    position: relative;
+    width: 26px;
+    background: #0E1821;
+    border-left: 1px solid rgba(243, 246, 248, 0.16);
+    border-bottom: 1px solid rgba(243, 246, 248, 0.16);
+    border-right: 1px solid rgba(243, 246, 248, 0.22);
+    overflow: hidden;
+    border-radius: 0 0 0 4px;
+  }
+  .ruler-canvas { display: block; }
+  .ruler-cursor-h {
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: var(--amber-accent);
+    pointer-events: none;
+    display: none;
+    z-index: 3;
+  }
+  .ruler-cursor-v {
+    position: absolute;
+    left: 0; right: 0;
+    height: 1px;
+    background: var(--amber-accent);
+    pointer-events: none;
+    display: none;
+    z-index: 3;
+  }
   .paper {
-    background: #ffffff;
+    background: var(--panel);
     position: relative;
     overflow: hidden;
     box-shadow: 0 20px 55px rgba(4, 10, 16, 0.68);
     user-select: none;
   }
+  .paper-frame.no-rulers .paper {
+    box-shadow: 0 20px 55px rgba(4, 10, 16, 0.68);
+  }
   .paper.two-up { display: flex; cursor: default; }
   .paper.two-up.orient-landscape { flex-direction: row; }
   .paper.two-up.orient-portrait { flex-direction: column; }
-  .paper.hidden-page { display: none; }
 
   .paper-slot {
     flex: 1;
@@ -361,6 +632,9 @@
     min-width: 0;
     min-height: 0;
   }
+  .paper-slot:not(.empty-slot) {
+    background: #ffffff;
+  }
   .paper:not(.two-up) .paper-slot {
     width: 100%;
     height: 100%;
@@ -368,13 +642,17 @@
   .paper-slot:active { cursor: grabbing; }
   .paper-slot.empty-slot {
     cursor: pointer;
-    background: #F1F4F7;
+    background: rgba(15, 27, 36, 0.94);
+    box-shadow: inset 0 0 0 1px rgba(159, 177, 190, 0.22);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: background 0.15s;
+    transition: background 0.15s, box-shadow 0.15s;
   }
-  .paper-slot.empty-slot:hover { background: #E6EDF3; }
+  .paper-slot.empty-slot:hover {
+    background: rgba(21, 61, 90, 0.56);
+    box-shadow: inset 0 0 0 1.5px rgba(216, 168, 90, 0.65);
+  }
   .paper-slot.slot-dragover::before {
     content: "";
     position: absolute;
@@ -411,12 +689,47 @@
     background: var(--amber-accent);
     color: #0C141B;
   }
+  .slot-delete-btn {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 999px;
+    background: rgba(12, 20, 27, 0.76);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: #FFFFFF;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 12;
+    opacity: 0;
+    transition: opacity 0.14s, background 0.14s, transform 0.14s;
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .paper-slot:hover .slot-delete-btn,
+  .paper-slot.active-slot .slot-delete-btn,
+  .paper:not(.two-up) .paper-slot:hover .slot-delete-btn {
+    opacity: 1;
+  }
+  .slot-delete-btn:hover {
+    background: var(--danger-hover);
+    border-color: rgba(255, 255, 255, 0.65);
+    transform: scale(1.06);
+  }
+
   .slot-empty-prompt {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 6px;
+    gap: 7px;
     padding: 16px;
     text-align: center;
     pointer-events: none;
@@ -425,7 +738,8 @@
     width: 34px;
     height: 34px;
     border-radius: 999px;
-    background: #153D5A;
+    background: #1A5168;
+    border: 1px solid rgba(243, 246, 248, 0.24);
     color: #ffffff;
     display: flex;
     align-items: center;
@@ -433,17 +747,10 @@
     font-size: 20px;
     font-weight: 600;
     line-height: 1;
-    box-shadow: 0 4px 12px rgba(21, 61, 90, 0.28);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
   }
-  .slot-empty-title {
-    font-size: 13px;
-    font-weight: 600;
-    color: #0C141B;
-  }
-  .slot-empty-sub {
-    font-size: 11px;
-    color: #4B5E6B;
-  }
+  .slot-empty-title { font-size: 13px; font-weight: 600; color: var(--text); }
+  .slot-empty-sub { font-size: 11px; color: var(--muted); line-height: 1.4; }
 
   .art-img {
     position: absolute;
@@ -474,19 +781,54 @@
     pointer-events: none;
     z-index: 7;
   }
-  .text-overlay {
-    position: absolute;
-    cursor: move;
-    white-space: pre-wrap;
-    text-align: center;
-    line-height: 1.15;
-    padding: 2px 6px;
-    border: 1px dashed transparent;
-    z-index: 5;
-  }
-  .text-overlay:hover { border-color: rgba(243, 181, 74, 0.75); }
 
   .hint { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+  /* Modal dialog for Gemini API key */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 10, 15, 0.72);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    padding: 20px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: min(440px, 95vw);
+    background: #101C26;
+    border: 1px solid rgba(243, 246, 248, 0.20);
+    border-radius: 14px;
+    padding: 18px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-title { font-size: 15px; font-weight: 600; color: var(--text-strong); margin: 0; }
+  .modal-desc { font-size: 12px; color: var(--text-sec); line-height: 1.45; margin: 0; }
+  .modal-status { font-size: 11.5px; color: var(--amber-accent); }
+  .modal-link {
+    background: none;
+    border: none;
+    padding: 0;
+    color: #79C0FF;
+    text-decoration: underline;
+    font-size: 12px;
+    text-align: left;
+    align-self: flex-start;
+  }
+  .modal-link:hover { background: none; border: none; color: #A8D7FF; }
+  .modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 4px;
+  }
 
   @media print {
     html, body {
@@ -494,14 +836,16 @@
       height: auto !important;
       overflow: visible !important;
     }
-    .sidebar, .toolbar-top, .guide-bleed, .guide-margin, .guide-cut-v, .guide-cut-h,
-    .slot-badge, .slot-empty-prompt, .empty-dropzone { display: none !important; }
+    .sidebar, .canvas-topbar, .update-banner, .guide-bleed, .guide-margin, .guide-cut-v, .guide-cut-h,
+    .ruler-corner, .ruler-h-wrap, .ruler-v-wrap, .ruler-cursor-h, .ruler-cursor-v,
+    .slot-badge, .slot-delete-btn, .slot-empty-prompt, .empty-dropzone, .modal-backdrop { display: none !important; }
     .paper.two-up .paper-slot.active-slot::after { display: none !important; }
-    .paper-slot.empty-slot { background: #ffffff !important; }
+    .paper-frame { display: block !important; box-shadow: none !important; }
+    .paper, .paper-slot.empty-slot { background: #ffffff !important; box-shadow: none !important; }
     .app { display: block !important; height: auto !important; }
-    .canvas-area {
+    .canvas-area, .canvas-stage {
       display: block !important; padding: 0 !important; margin: 0 !important;
-      background: #fff !important; overflow: visible !important;
+      background: #fff !important; overflow: visible !important; height: auto !important;
     }
     .pages-wrap { display: block !important; gap: 0 !important; }
     .paper {
@@ -513,7 +857,6 @@
     }
     .paper.two-up { display: flex !important; }
     .paper:last-child { page-break-after: auto; break-after: auto; }
-    .text-overlay { border: none !important; }
   }
 </style>
 </head>
@@ -521,180 +864,286 @@
 <div class="app">
   <aside class="sidebar">
     <div class="palette-strip"></div>
-    <div class="header">
-      <div class="brand">
-        <div class="brand-badge"></div>
-        <h1>Paperframe</h1>
+    <div class="sidebar-scroll">
+      <div class="header">
+        <div class="brand">
+          <div class="brand-badge"></div>
+          <h1>Paperframe</h1>
+        </div>
+        <input id="fileInput" type="file" accept="image/*" multiple hidden />
       </div>
-      <button id="btnAddFiles" title="Open images (⌘O)">+ Image</button>
-      <input id="fileInput" type="file" accept="image/*" multiple hidden />
-    </div>
 
-    <div class="section block-1">
-      <div class="section-title">Paper Size</div>
-      <div class="row">
-        <select id="paperPreset">
-          <option value="210,297">A4 (210 × 297 mm)</option>
-          <option value="148,210">A5 (148 × 210 mm)</option>
-          <option value="297,420">A3 (297 × 420 mm)</option>
-          <option value="101.6,152.4">4 × 6 in (101.6 × 152.4 mm)</option>
-          <option value="127,177.8">5 × 7 in (127 × 177.8 mm)</option>
-          <option value="215.9,279.4">US Letter (215.9 × 279.4 mm)</option>
-          <option value="200,200">Square (200 × 200 mm)</option>
-          <option value="custom">Custom (mm)</option>
+      <div class="section block-1">
+        <div class="section-title" data-i18n="paperSize">Paper Size</div>
+        <div class="row">
+          <select id="paperPreset">
+            <option value="210,297" data-i18n="presetA4">A4 (21.0 × 29.7 cm / 210 × 297 mm)</option>
+            <option value="148,210" data-i18n="presetA5">A5 (14.8 × 21.0 cm / 148 × 210 mm)</option>
+            <option value="297,420" data-i18n="presetA3">A3 (29.7 × 42.0 cm / 297 × 420 mm)</option>
+            <option value="101.6,152.4" data-i18n="preset4x6">4 × 6 in (10.16 × 15.24 cm / 101.6 × 152.4 mm)</option>
+            <option value="127,177.8" data-i18n="preset5x7">5 × 7 in (12.7 × 17.78 cm / 127 × 177.8 mm)</option>
+            <option value="215.9,279.4" data-i18n="presetLetter">US Letter (21.59 × 27.94 cm / 215.9 × 279.4 mm)</option>
+            <option value="200,200" data-i18n="presetSquare">Square (20.0 × 20.0 cm / 200 × 200 mm)</option>
+            <option value="custom" data-i18n="presetCustom">Custom (mm)</option>
+          </select>
+        </div>
+        <div class="row" id="customSizeRow" style="display:none;">
+          <label><span data-i18n="widthMm">Width (mm)</span><input type="number" id="customW" value="210" min="20" max="1000" step="0.5" /></label>
+          <label><span data-i18n="heightMm">Height (mm)</span><input type="number" id="customH" value="297" min="20" max="1000" step="0.5" /></label>
+        </div>
+        <div class="row">
+          <button id="btnPortrait" class="active" data-i18n="portrait">Portrait</button>
+          <button id="btnLandscape" data-i18n="landscape">Landscape</button>
+        </div>
+        <div class="dim-readout" id="slotDimReadout"></div>
+      </div>
+
+      <div class="section block-1b" id="activeSlotSection" style="display:none;">
+        <div class="section-head">
+          <div class="section-title" data-i18n="activePhoto">Active Photo</div>
+          <span class="slot-sheet-badge" id="activeSheetBadge">2× A5 on A4</span>
+        </div>
+        <div class="row">
+          <button id="btnSlot0" class="active">Slot 1 (A5)</button>
+          <button id="btnSlot1">Slot 2 (A5)</button>
+        </div>
+        <div class="row">
+          <button id="btnDuplicateSlot" data-i18n="duplicate" data-i18n-title="duplicateTitle" title="Copy active photo into the other slot">Duplicate</button>
+          <button id="btnSwapSlots" data-i18n="swap" data-i18n-title="swapTitle" title="Swap Slot 1 and Slot 2">Swap ⇄</button>
+        </div>
+        <div class="row">
+          <button id="btnReplaceSlot" data-i18n="replace">Replace</button>
+          <button id="btnClearSlot" data-i18n="clear">Clear</button>
+        </div>
+      </div>
+
+      <div class="section block-2">
+        <div class="section-title" data-i18n="bleedGuides">Bleed &amp; Guides</div>
+        <div class="row">
+          <label><span data-i18n="safeMargin">Safe Margin / Bleed (mm)</span>
+            <input type="number" id="marginMm" value="3" min="0" max="40" step="0.5" />
+          </label>
+          <label style="flex:0 0 auto; justify-content:flex-end;">
+            <span data-i18n="showGuides">Show Guides</span>
+            <input type="checkbox" id="showGuides" checked style="width:auto; height:18px;" />
+          </label>
+        </div>
+        <div class="hint" data-i18n="guidesHint">Orange: trim edge. Amber: center cut line (2-Up). Blue: safe margin. Guides are hidden when printing.</div>
+      </div>
+
+      <div class="section block-3">
+        <div class="section-title" data-i18n="scaleRotate">Scale &amp; Rotate</div>
+        <div class="row">
+          <button id="btnFill" data-i18n="fillPaper">Fill Paper</button>
+          <button id="btnFit" data-i18n="fitEntire">Fit Entire</button>
+          <button id="btnCenter" data-i18n="center">Center</button>
+        </div>
+        <div class="adj-item">
+          <div class="adj-head">
+            <span data-i18n="scaleLabel">Scale:</span>
+            <span class="adj-val"><span id="scaleVal">100</span>%</span>
+          </div>
+          <div class="step-slider-row">
+            <button type="button" class="step-btn" id="btnScaleMinus" data-i18n-title="scaleMinusTitle" title="Decrease scale by 1%">−</button>
+            <input type="range" id="scaleRange" min="10" max="400" step="0.5" value="100" />
+            <button type="button" class="step-btn" id="btnScalePlus" data-i18n-title="scalePlusTitle" title="Increase scale by 1%">+</button>
+          </div>
+        </div>
+        <div class="row">
+          <label><span data-i18n="exactPct">Exact %</span><input type="number" id="scaleNum" min="5" max="800" step="0.5" value="100" /></label>
+          <label><span data-i18n="rotateDeg">Rotate (°)</span><input type="number" id="rotNum" min="-180" max="180" step="0.5" value="0" /></label>
+        </div>
+        <div class="row">
+          <button id="btnRotL">↺ -90°</button>
+          <button id="btnRotR">↻ +90°</button>
+          <button id="btnRot0">0°</button>
+        </div>
+      </div>
+
+      <div class="section block-3b">
+        <div class="section-title" data-i18n="nudgePos">Nudge Position (mm)</div>
+        <div class="dpad">
+          <div></div><button id="nudgeUp">↑</button><div></div>
+          <button id="nudgeLeft">←</button><button id="nudgeCenter" title="Center">•</button><button id="nudgeRight">→</button>
+          <div></div><button id="nudgeDown">↓</button><div></div>
+        </div>
+        <div class="row">
+          <label><span data-i18n="xOffset">X Offset (mm)</span><input type="number" id="offX" step="0.5" value="0" /></label>
+          <label><span data-i18n="yOffset">Y Offset (mm)</span><input type="number" id="offY" step="0.5" value="0" /></label>
+        </div>
+        <div class="hint" data-i18n="nudgeHint">Drag the image, scroll to zoom, press Delete to clear slot, or use Arrow keys (Shift for 5 mm).</div>
+      </div>
+
+      <div class="section block-4">
+        <div class="section-head">
+          <div class="section-title" data-i18n="adjustments">Image Adjustments</div>
+          <button type="button" class="mini-btn" id="btnResetAdj" data-i18n="reset">Reset</button>
+        </div>
+        <div class="adj-item">
+          <div class="adj-head">
+            <span data-i18n="brightness">Brightness</span>
+            <span class="adj-val" id="valBrightness">0</span>
+          </div>
+          <div class="step-slider-row">
+            <button type="button" class="step-btn" id="btnBrightMinus">−</button>
+            <input type="range" id="adjBrightness" min="-100" max="100" step="1" value="0" />
+            <button type="button" class="step-btn" id="btnBrightPlus">+</button>
+          </div>
+        </div>
+        <div class="adj-item">
+          <div class="adj-head">
+            <span data-i18n="contrast">Contrast</span>
+            <span class="adj-val" id="valContrast">0</span>
+          </div>
+          <div class="step-slider-row">
+            <button type="button" class="step-btn" id="btnContrastMinus">−</button>
+            <input type="range" id="adjContrast" min="-100" max="100" step="1" value="0" />
+            <button type="button" class="step-btn" id="btnContrastPlus">+</button>
+          </div>
+        </div>
+        <div class="adj-item">
+          <div class="adj-head">
+            <span data-i18n="saturation">Saturation</span>
+            <span class="adj-val" id="valSaturation">0</span>
+          </div>
+          <div class="step-slider-row">
+            <button type="button" class="step-btn" id="btnSatMinus">−</button>
+            <input type="range" id="adjSaturation" min="-100" max="100" step="1" value="0" />
+            <button type="button" class="step-btn" id="btnSatPlus">+</button>
+          </div>
+        </div>
+        <button type="button" id="btnBW" data-i18n="bwToggle">Black &amp; White</button>
+      </div>
+
+      <div class="section block-5">
+        <div class="section-head">
+          <div class="section-title" data-i18n="photoEnhance">Photo Enhance</div>
+          <button type="button" class="mini-btn" id="btnApiKey" data-i18n="apiKeyBtn">API Key</button>
+        </div>
+        <div class="enhance-actions">
+          <button type="button" id="btnLocalEnhance" data-i18n="autoEnhanceBtn" data-i18n-title="autoEnhanceTitle">Auto Enhance (Free)</button>
+          <div class="ai-row">
+            <button type="button" class="ai-main-btn" id="btnAiEnhance" data-i18n="aiRestoreBtn" data-i18n-title="aiRestoreTitle">AI Restore (Gemini)</button>
+            <select id="aiResSelect" class="res-select" title="Gemini Output Resolution">
+              <option value="2K" selected>2K</option>
+              <option value="4K">4K</option>
+            </select>
+          </div>
+          <button type="button" id="btnAiRevert" style="display:none;" data-i18n="revertOriginal">Revert to Original</button>
+        </div>
+        <div class="enhance-status" id="enhanceStatus"></div>
+        <div class="hint" data-i18n="enhanceHint">Auto Enhance runs free and offline on your Mac. AI Restore uses your Gemini API key.</div>
+      </div>
+
+      <div class="sidebar-lang-row">
+        <span class="sidebar-lang-label" data-i18n="languageLabel">Language</span>
+        <select id="langSelect" class="sidebar-lang-select" aria-label="Language">
+          <option value="system" data-i18n="langSystemDefault">System Default</option>
+          <option value="en">English</option>
+          <option value="es">Español</option>
+          <option value="de">Deutsch</option>
+          <option value="fr">Français</option>
+          <option value="it">Italiano</option>
+          <option value="pt">Português</option>
         </select>
       </div>
-      <div class="row" id="customSizeRow" style="display:none;">
-        <label>Width (mm)<input type="number" id="customW" value="210" min="20" max="1000" step="0.5" /></label>
-        <label>Height (mm)<input type="number" id="customH" value="297" min="20" max="1000" step="0.5" /></label>
-      </div>
-      <div class="row">
-        <button id="btnPortrait" class="active">Portrait</button>
-        <button id="btnLandscape">Landscape</button>
-      </div>
     </div>
 
-    <div class="section block-1" id="activeSlotSection" style="display:none;">
-      <div class="section-head">
-        <div class="section-title">Active Photo</div>
-        <span class="slot-sheet-badge" id="activeSheetBadge">2× A5 on A4</span>
-      </div>
+    <div class="sidebar-footer">
+      <button class="primary" id="btnOpenPreview" data-i18n="openInPreview">Open in Preview</button>
+      <div class="hint" data-i18n="previewHint">Best for printer paper adjustment presets (Matte / Ultra Glossy) and fine tuning.</div>
       <div class="row">
-        <button id="btnSlot0" class="active">Slot 1 (A5)</button>
-        <button id="btnSlot1">Slot 2 (A5)</button>
+        <button class="secondary-cta" id="btnPrint" data-i18n="printCmd">Print… (⌘P)</button>
+        <button id="btnExportPng" data-i18n="savePng">Save 300 DPI PNG</button>
       </div>
-      <div class="row">
-        <button id="btnDuplicateSlot" title="Copy active photo into the other slot">Duplicate</button>
-        <button id="btnSwapSlots" title="Swap Slot 1 and Slot 2">Swap ⇄</button>
-      </div>
-      <div class="row">
-        <button id="btnReplaceSlot">Replace</button>
-        <button id="btnClearSlot">Clear</button>
-      </div>
-    </div>
-
-    <div class="section block-2">
-      <div class="section-title">Bleed &amp; Guides</div>
-      <div class="row">
-        <label>Safe Margin / Bleed (mm)
-          <input type="number" id="marginMm" value="3" min="0" max="40" step="0.5" />
-        </label>
-        <label style="flex:0 0 auto; justify-content:flex-end;">
-          <span>Show Guides</span>
-          <input type="checkbox" id="showGuides" checked style="width:auto; height:18px;" />
-        </label>
-      </div>
-      <div class="hint">Orange = paper trim edge. Amber = center cut line (2-Up). Blue = safe margin. Guides are hidden when printing.</div>
-    </div>
-
-    <div class="section block-3">
-      <div class="section-title">Scale &amp; Rotate</div>
-      <div class="row">
-        <button id="btnFill">Fill Paper</button>
-        <button id="btnFit">Fit Entire</button>
-        <button id="btnCenter">Center</button>
-      </div>
-      <label><span class="inline-label">Scale: <span id="scaleVal">100</span>%</span>
-        <input type="range" id="scaleRange" min="10" max="400" step="0.5" value="100" />
-      </label>
-      <div class="row">
-        <label>Exact %<input type="number" id="scaleNum" min="5" max="800" step="0.5" value="100" /></label>
-        <label>Rotate (°)<input type="number" id="rotNum" min="-180" max="180" step="0.5" value="0" /></label>
-      </div>
-      <div class="row">
-        <button id="btnRotL">↺ -90°</button>
-        <button id="btnRotR">↻ +90°</button>
-        <button id="btnRot0">0°</button>
-      </div>
-    </div>
-
-    <div class="section block-4">
-      <div class="section-title">Nudge Position (mm)</div>
-      <div class="dpad">
-        <div></div><button id="nudgeUp">↑</button><div></div>
-        <button id="nudgeLeft">←</button><button id="nudgeCenter" title="Center">•</button><button id="nudgeRight">→</button>
-        <div></div><button id="nudgeDown">↓</button><div></div>
-      </div>
-      <div class="row">
-        <label>X Offset (mm)<input type="number" id="offX" step="0.5" value="0" /></label>
-        <label>Y Offset (mm)<input type="number" id="offY" step="0.5" value="0" /></label>
-      </div>
-      <div class="hint">Drag the image directly, scroll to zoom, or use Arrow keys (hold <b>Shift</b> for 5 mm steps).</div>
-    </div>
-
-    <div class="section block-5">
-      <div class="section-title">Quick Lettering (Optional)</div>
-      <input type="text" id="textContent" placeholder="Type words or caption to overlay..." />
-      <div class="row">
-        <label>Size (pt)<input type="number" id="textSize" value="24" min="6" max="200" /></label>
-        <label>Color<input type="color" id="textColor" value="#111111" style="height:29px; padding:2px;" /></label>
-      </div>
-      <div class="row">
-        <select id="textFont">
-          <option value="-apple-system, sans-serif">System Sans</option>
-          <option value="Georgia, serif">Georgia Serif</option>
-          <option value="'Helvetica Neue', sans-serif">Helvetica Neue</option>
-          <option value="'Courier New', monospace">Monospace</option>
-        </select>
-        <button id="btnResetText">Center Text</button>
-      </div>
-    </div>
-
-    <button class="primary" id="btnPrint">Print… (⌘P)</button>
-    <div class="row">
-      <button id="btnOpenPreview">Open in Preview</button>
-      <button id="btnExportPng">Save 300 DPI PNG</button>
-    </div>
-    <div class="hint">
-      Prints natively at 300 DPI with your exact nudge, scale, rotation, and all <b>Epson Matte / Ultra Glossy</b> presets right inside Paperframe.
+      <div class="hint" data-i18n="printHint">Direct Cmd + P sends exact 300 DPI millimeter layouts straight to your printer with zero extra margins.</div>
     </div>
   </aside>
 
   <main class="canvas-area">
-    <div class="toolbar-top">
-      <div class="pill" id="pageNav" style="display:none;">
-        <button id="prevPage" title="Previous page">◀</button>
-        <span id="pageLabel">Page 1 / 1</span>
-        <button id="nextPage" title="Next page">▶</button>
-        <button id="btnNewSheet" title="Add a new 2-Up sheet" style="display:none;">+ Sheet</button>
-        <button id="removePage" title="Remove current sheet">×</button>
+    <div class="canvas-topbar">
+      <div class="topbar-left">
+        <div class="pill layout-switcher" id="layoutPill" role="group" aria-label="Sheet layout">
+          <button id="layoutSingle" class="layout-btn active" data-i18n="layoutSingle">Single</button>
+          <button id="layout2xA5" class="layout-btn" data-i18n="layout2xA5">2× A5 on A4</button>
+          <button id="layout2xA4" class="layout-btn" data-i18n="layout2xA4">2× A4 on A3</button>
+        </div>
+        <div class="pill" id="pageNav" style="display:none;">
+          <button id="prevPage" title="Previous">◀</button>
+          <span id="pageLabel">1 / 1</span>
+          <button id="nextPage" title="Next">▶</button>
+        </div>
       </div>
-      <div class="pill layout-switcher" id="layoutPill" role="group" aria-label="Sheet layout">
-        <button id="layoutSingle" class="layout-btn active">Single</button>
-        <button id="layout2xA5" class="layout-btn">2× A5 on A4</button>
-        <button id="layout2xA4" class="layout-btn">2× A4 on A3</button>
-      </div>
-      <div class="pill" id="dimLabel">210 × 297 mm</div>
-    </div>
-    <div class="empty-dropzone" id="emptyDropzone">
-      <div class="icon">
-        <svg width="58" height="72" viewBox="0 0 58 72" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <linearGradient id="pfWaveGrad" x1="0" y1="0" x2="58" y2="72" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#206894"/>
-              <stop offset="28%" stop-color="#2985A9"/>
-              <stop offset="52%" stop-color="#7DAEB0"/>
-              <stop offset="76%" stop-color="#F3B54A"/>
-              <stop offset="100%" stop-color="#E07129"/>
-            </linearGradient>
-          </defs>
-          <rect x="2" y="2" width="54" height="68" rx="8" fill="url(#pfWaveGrad)"/>
-          <path fill-rule="evenodd" clip-rule="evenodd" d="M13 11C10.7909 11 9 12.7909 9 15V57C9 59.2091 10.7909 61 13 61H45C47.2091 61 49 59.2091 49 57V15C49 12.7909 47.2091 11 45 11H13ZM17 18C15.8954 18 15 18.8954 15 20V52C15 53.1046 15.8954 54 17 54H41C42.1046 54 43 53.1046 43 52V20C43 18.8954 42.1046 18 41 18H17Z" fill="#FAF8F4"/>
-        </svg>
-      </div>
-      <div class="title">Drop images here or press ⌘O to open</div>
-      <div class="sub">Supports PNG, JPEG, HEIC, TIFF, WebP, and multi-image batches.<br />Click anywhere here to choose files from Finder.</div>
-      <div class="quick-layouts">
-        <div class="quick-layouts-label">Or start a 2-Up print sheet:</div>
-        <button id="quick2xA5" class="quick-layout-btn">2× A5 on A4 (15×21 cm)</button>
-        <button id="quick2xA4" class="quick-layout-btn">2× A4 on A3</button>
+      <div class="topbar-right">
+        <button id="btnResetAll" class="reset-all-btn" data-i18n="resetAll" data-i18n-title="resetAllTitle" title="Clear all slots and reset settings to default (⇧⌘R)">Reset All</button>
       </div>
     </div>
-    <div class="pages-wrap" id="pagesWrap"></div>
+
+    <div class="update-banner" id="updateBanner">
+      <span id="updateBannerText">Paperframe update is available.</span>
+      <div class="update-banner-actions">
+        <button type="button" class="update-download-btn" id="btnDownloadUpdate" data-i18n="downloadUpdate">Download Update</button>
+        <button type="button" id="btnReleaseNotes" data-i18n="releaseNotes">Release Notes</button>
+        <button type="button" class="update-dismiss-btn" id="btnDismissUpdate" title="Dismiss">×</button>
+      </div>
+    </div>
+
+    <div class="canvas-stage" id="canvasStage" data-drop-label="Drop images to add to Paperframe">
+      <div class="empty-dropzone" id="emptyDropzone">
+        <div class="icon">
+          <svg width="58" height="72" viewBox="0 0 58 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="pfWaveGrad" x1="0" y1="0" x2="58" y2="72" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#206894"/>
+                <stop offset="28%" stop-color="#2985A9"/>
+                <stop offset="52%" stop-color="#7DAEB0"/>
+                <stop offset="76%" stop-color="#F3B54A"/>
+                <stop offset="100%" stop-color="#E07129"/>
+              </linearGradient>
+            </defs>
+            <rect x="2" y="2" width="54" height="68" rx="8" fill="url(#pfWaveGrad)"/>
+            <path fill-rule="evenodd" clip-rule="evenodd" d="M13 11C10.7909 11 9 12.7909 9 15V57C9 59.2091 10.7909 61 13 61H45C47.2091 61 49 59.2091 49 57V15C49 12.7909 47.2091 11 45 11H13ZM17 18C15.8954 18 15 18.8954 15 20V52C15 53.1046 15.8954 54 17 54H41C42.1046 54 43 53.1046 43 52V20C43 18.8954 42.1046 18 41 18H17Z" fill="#FAF8F4"/>
+          </svg>
+        </div>
+        <div class="title" data-i18n="dropTitle">Drop images here or press ⌘O to open</div>
+        <div class="sub" data-i18n-html="dropSub">Supports PNG, JPEG, HEIC, TIFF, WebP, and multi-image batches.<br />Click anywhere here to choose files from Finder.</div>
+        <div class="quick-layouts">
+          <div class="quick-layouts-label" data-i18n="quickLayoutsLabel">Or start a 2-Up print sheet:</div>
+          <button id="quick2xA5" class="quick-layout-btn" data-i18n="quick2xA5Btn">2× A5 on A4 (14.85 × 21.0 cm)</button>
+          <button id="quick2xA4" class="quick-layout-btn" data-i18n="quick2xA4Btn">2× A4 on A3 (21.0 × 29.7 cm)</button>
+        </div>
+      </div>
+      <div class="pages-wrap" id="pagesWrap"></div>
+    </div>
   </main>
 </div>
 
+<div class="modal-backdrop" id="apiKeyModal" role="dialog" aria-modal="true" aria-labelledby="apiModalTitle">
+  <div class="modal-card">
+    <h2 class="modal-title" id="apiModalTitle" data-i18n="apiModalTitle">Gemini API Key (AI Restore)</h2>
+    <p class="modal-desc" data-i18n="apiModalDesc">Auto Enhance is always free and offline. For heavy restoration of old or blurry photos via Gemini Nano Banana 2.1, paste your own Gemini API key below. Note: Google requires a billing-enabled project in Google AI Studio for image generation models.</p>
+    <button type="button" class="modal-link" id="btnOpenAiStudio" data-i18n="apiModalLink">Get a key in Google AI Studio</button>
+    <input type="password" id="apiKeyInput" data-i18n-placeholder="apiModalPlaceholder" placeholder="AIza..." autocomplete="off" />
+    <div class="modal-status" id="apiKeyModalStatus"></div>
+    <div class="modal-actions">
+      <button type="button" id="btnApiClear" data-i18n="apiModalClear">Remove Key</button>
+      <button type="button" id="btnApiCancel" data-i18n="apiModalCancel">Cancel</button>
+      <button type="button" class="primary" id="btnApiSave" data-i18n="apiModalSave">Save Key</button>
+    </div>
+  </div>
+</div>
+
+<script src="i18n.js"></script>
 <script>
+const i18n = window.PF_I18N;
+const initialPref = i18n.detectLanguage();
+i18n.setLanguage(initialPref);
+document.getElementById('langSelect').value = i18n.getPreference();
+
+function t(key, vars) {
+  return i18n.t(key, vars);
+}
+
 const state = {
   layout: 'single', // 'single' | '2xA5' | '2xA4'
   paperW: 210,
@@ -702,11 +1151,38 @@ const state = {
   landscape: false,
   marginMm: 3,
   showGuides: true,
+  showRulers: true,
+  rulerUnit: 'mm', // 'mm' | 'cm'
   currentPage: 0,
   activeSlot: 0,
   pendingSlotTarget: null,
   pages: [] // each page: { slots: [slotOrNull] } or { slots: [slotOrNull, slotOrNull] }
 };
+
+const nativeState = {
+  hasApiKey: false,
+  maskedKey: '',
+  appVersion: '1.1.0',
+  arch: 'arm64',
+  updatePayload: null,
+  enhanceBusy: false,
+  pendingEnhanceReq: null,
+  openApiAfterSave: false
+};
+
+let enhanceSeq = 0;
+
+function formatMm(mm) {
+  const rounded = Math.round(mm * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+function formatCm(mm) {
+  const cm = Math.round((mm / 10) * 100) / 100;
+  if (Number.isInteger(cm)) return cm.toFixed(1);
+  const str = cm.toFixed(2);
+  return str.endsWith('0') ? cm.toFixed(1) : str;
+}
 
 function isTwoUp() {
   return state.layout === '2xA5' || state.layout === '2xA4';
@@ -717,9 +1193,9 @@ function getSlotShortLabel() {
 }
 
 function getLayoutSummaryLabel() {
-  if (state.layout === '2xA5') return '2× A5 on A4';
-  if (state.layout === '2xA4') return '2× A4 on A3';
-  return 'Single';
+  if (state.layout === '2xA5') return t('layout2xA5');
+  if (state.layout === '2xA4') return t('layout2xA4');
+  return t('layoutSingle');
 }
 
 function getActiveSlotIdx() {
@@ -762,9 +1238,10 @@ function getSlotRect(slotIdx) {
 }
 
 function getScreenPxPerMm() {
-  const area = document.querySelector('.canvas-area');
-  const maxW = Math.max(300, area.clientWidth - 80);
-  const maxH = Math.max(300, area.clientHeight - 104);
+  const stage = document.getElementById('canvasStage');
+  const pad = state.showRulers ? 84 : 48;
+  const maxW = Math.max(260, stage.clientWidth - pad);
+  const maxH = Math.max(260, stage.clientHeight - pad);
   const { w, h } = getPaperDims();
   return Math.min(maxW / w, maxH / h);
 }
@@ -773,27 +1250,25 @@ function createPhotoSlot(imgObj) {
   return {
     name: imgObj.name || 'image.png',
     src: imgObj.src,
+    originalSrc: null,
+    originalNatW: 0,
+    originalNatH: 0,
+    enhancedMode: null,
     natW: 0,
     natH: 0,
     xMm: 0,
     yMm: 0,
     scalePct: 100,
     rotDeg: 0,
-    text: '',
-    textSize: 24,
-    textColor: '#111111',
-    textFont: '-apple-system, sans-serif',
-    textXMm: 0,
-    textYMm: 20
+    brightness: 0,
+    contrast: 0,
+    saturation: 0,
+    bw: false
   };
 }
 
 function clonePhotoSlot(slot) {
   return slot ? { ...slot } : null;
-}
-
-function createEmptyPage() {
-  return isTwoUp() ? { slots: [null, null] } : { slots: [null] };
 }
 
 function curPage() {
@@ -816,6 +1291,88 @@ function hasAnyPhoto() {
 
 function currentPageHasPhoto() {
   return pageHasPhoto(curPage());
+}
+
+function buildFilterString(s) {
+  if (!s) return 'none';
+  const b = Math.max(0.1, 1 + (s.brightness || 0) / 100);
+  const c = Math.max(0.1, 1 + (s.contrast || 0) / 100);
+  const sat = s.bw ? 0 : Math.max(0, 1 + (s.saturation || 0) / 100);
+  const parts = [];
+  if (Math.abs(b - 1) > 0.001) parts.push(`brightness(${b.toFixed(3)})`);
+  if (Math.abs(c - 1) > 0.001) parts.push(`contrast(${c.toFixed(3)})`);
+  if (s.bw) {
+    parts.push('grayscale(100%)');
+  } else if (Math.abs(sat - 1) > 0.001) {
+    parts.push(`saturate(${sat.toFixed(3)})`);
+  }
+  return parts.length > 0 ? parts.join(' ') : 'none';
+}
+
+let cachedCanvasFilterSupport = null;
+function supportsCanvasFilter() {
+  if (cachedCanvasFilterSupport !== null) return cachedCanvasFilterSupport;
+  try {
+    const c = document.createElement('canvas');
+    c.width = 1;
+    c.height = 1;
+    const x = c.getContext('2d');
+    if (!x || typeof x.filter !== 'string') {
+      cachedCanvasFilterSupport = false;
+      return false;
+    }
+    x.filter = 'grayscale(100%)';
+    x.fillStyle = 'rgb(255, 0, 0)';
+    x.fillRect(0, 0, 1, 1);
+    const d = x.getImageData(0, 0, 1, 1).data;
+    cachedCanvasFilterSupport = (d[0] === d[1] && d[1] === d[2]);
+  } catch (_) {
+    cachedCanvasFilterSupport = false;
+  }
+  return cachedCanvasFilterSupport;
+}
+
+function createFilteredOffscreenCanvas(img, slot) {
+  const off = document.createElement('canvas');
+  off.width = img.naturalWidth || img.width;
+  off.height = img.naturalHeight || img.height;
+  const octx = off.getContext('2d');
+  octx.drawImage(img, 0, 0, off.width, off.height);
+
+  const imgData = octx.getImageData(0, 0, off.width, off.height);
+  const data = imgData.data;
+  const b = Math.max(0.1, 1 + (slot.brightness || 0) / 100);
+  const c = Math.max(0.1, 1 + (slot.contrast || 0) / 100);
+  const sat = slot.bw ? 0 : Math.max(0, 1 + (slot.saturation || 0) / 100);
+
+  for (let i = 0; i < data.length; i += 4) {
+    let r = data[i] * b;
+    let g = data[i + 1] * b;
+    let bl = data[i + 2] * b;
+
+    r = (r - 127.5) * c + 127.5;
+    g = (g - 127.5) * c + 127.5;
+    bl = (bl - 127.5) * c + 127.5;
+
+    if (slot.bw || Math.abs(sat - 1) > 0.001) {
+      const lum = 0.2126 * r + 0.7152 * g + 0.0722 * bl;
+      if (slot.bw) {
+        r = lum;
+        g = lum;
+        bl = lum;
+      } else {
+        r = lum + (r - lum) * sat;
+        g = lum + (g - lum) * sat;
+        bl = lum + (bl - lum) * sat;
+      }
+    }
+
+    data[i] = r < 0 ? 0 : (r > 255 ? 255 : r);
+    data[i + 1] = g < 0 ? 0 : (g > 255 ? 255 : g);
+    data[i + 2] = bl < 0 ? 0 : (bl > 255 ? 255 : bl);
+  }
+  octx.putImageData(imgData, 0, 0);
+  return off;
 }
 
 function fitSlot(pageIdx, slotIdx, mode) {
@@ -894,7 +1451,6 @@ function setLayout(newLayout) {
   const nowTwoUp = isTwoUp();
   if (nowTwoUp) {
     if (wasTwoUp && state.pages.length > 0) {
-      // Preserve existing 2-slot pairing when switching between 2xA5 and 2xA4
       state.pages = state.pages.map(p => ({
         slots: [p.slots[0] || null, p.slots[1] || null]
       }));
@@ -983,6 +1539,45 @@ function addImageToState(imgObj) {
   renderPages();
 }
 
+function deleteSlot(pageIdx, slotIdx) {
+  const page = state.pages[pageIdx];
+  if (!page) return;
+  if (isTwoUp()) {
+    page.slots[slotIdx] = null;
+    state.activeSlot = slotIdx;
+  } else {
+    state.pages.splice(pageIdx, 1);
+    if (state.currentPage >= state.pages.length) {
+      state.currentPage = Math.max(0, state.pages.length - 1);
+    }
+    state.activeSlot = 0;
+  }
+  setEnhanceStatus('', false);
+  syncInputs();
+  renderPages();
+}
+
+function resetAll() {
+  state.layout = 'single';
+  state.paperW = 210;
+  state.paperH = 297;
+  state.landscape = false;
+  state.marginMm = 3;
+  state.showGuides = true;
+  state.currentPage = 0;
+  state.activeSlot = 0;
+  state.pendingSlotTarget = null;
+  state.pages = [];
+  document.getElementById('marginMm').value = 3;
+  document.getElementById('showGuides').checked = true;
+  setEnhanceStatus('', false);
+  syncPaperControlsUI();
+  syncInputs();
+  renderPages();
+}
+
+window.paperframeRequestResetAll = resetAll;
+
 window.paperframeAddImage = function(imgObj) {
   if (imgObj && imgObj.src) {
     addImageToState(imgObj);
@@ -993,6 +1588,77 @@ window.paperframeOpenCancelled = function() {
   state.pendingSlotTarget = null;
 };
 
+window.paperframeInitNative = function(payload) {
+  if (!payload) return;
+  nativeState.hasApiKey = Boolean(payload.hasApiKey);
+  nativeState.maskedKey = payload.maskedKey || '';
+  nativeState.appVersion = payload.appVersion || nativeState.appVersion;
+  nativeState.arch = payload.arch || nativeState.arch;
+  updateApiKeyIndicators();
+};
+
+window.paperframeUpdateAvailable = function(payload) {
+  if (!payload || !payload.version) return;
+  nativeState.updatePayload = payload;
+  const textEl = document.getElementById('updateBannerText');
+  textEl.textContent = t('updateBannerText', {
+    ver: payload.version,
+    cur: payload.currentVersion || nativeState.appVersion
+  });
+  document.getElementById('updateBanner').classList.add('visible');
+};
+
+window.paperframeOpenApiKeyModal = function() {
+  openApiKeyModal();
+};
+
+window.paperframeEnhanceResult = function(payload) {
+  if (!payload) return;
+  const req = nativeState.pendingEnhanceReq;
+  if (!req || req.requestId !== payload.requestId) return;
+
+  nativeState.enhanceBusy = false;
+  nativeState.pendingEnhanceReq = null;
+  updateEnhanceButtonsState();
+
+  const page = state.pages[req.pageIdx];
+  const slot = page && page.slots[req.slotIdx];
+  if (!slot) return;
+
+  if (!payload.ok || !payload.imageDataUrl) {
+    setEnhanceStatus(payload.error || 'Enhancement failed.', true);
+    return;
+  }
+
+  if (!slot.originalSrc) {
+    slot.originalSrc = slot.src;
+    slot.originalNatW = slot.natW;
+    slot.originalNatH = slot.natH;
+  }
+
+  const nextImg = new Image();
+  nextImg.onload = () => {
+    slot.src = payload.imageDataUrl;
+    slot.natW = nextImg.naturalWidth;
+    slot.natH = nextImg.naturalHeight;
+    slot.enhancedMode = req.mode;
+    fitSlot(req.pageIdx, req.slotIdx, 'fill');
+    if (req.pageIdx === state.currentPage && req.slotIdx === getActiveSlotIdx()) {
+      syncInputs();
+    }
+    renderPages();
+    if (req.mode === 'local') {
+      setEnhanceStatus(t('enhancedLocalDone'), false);
+    } else {
+      setEnhanceStatus(t('enhancedAiDone', { res: req.resolution }), false);
+    }
+  };
+  nextImg.onerror = () => {
+    setEnhanceStatus('Could not decode enhanced image.', true);
+  };
+  nextImg.src = payload.imageDataUrl;
+};
+
 function updatePrintCSS() {
   const { w, h } = getPaperDims();
   document.getElementById('dynamic-page-style').textContent = `
@@ -1001,11 +1667,130 @@ function updatePrintCSS() {
       .paper { width: ${w}mm !important; height: ${h}mm !important; }
     }
   `;
-  const dimText = isTwoUp()
-    ? `${w} × ${h} mm · 2× ${getSlotShortLabel()}`
-    : `${w} × ${h} mm (${state.landscape ? 'Landscape' : 'Portrait'})`;
-  document.getElementById('dimLabel').textContent = dimText;
+
+  const activeSlotRect = getSlotRect(getActiveSlotIdx());
+  document.getElementById('slotDimReadout').textContent = t('slotSizeReadout', {
+    swCm: formatCm(activeSlotRect.w),
+    shCm: formatCm(activeSlotRect.h),
+    sw: formatMm(activeSlotRect.w),
+    sh: formatMm(activeSlotRect.h)
+  });
 }
+
+function chooseRulerLabelStepMm(pxPerMm, unit) {
+  const minGapPx = unit === 'cm' ? 26 : 30;
+  const candidates = pxPerMm >= 4.5 ? [10, 20, 50, 100] : [20, 50, 100];
+  for (const step of candidates) {
+    if (step * pxPerMm >= minGapPx) return step;
+  }
+  return 100;
+}
+
+function drawRuler(canvas, lengthMm, pxPerMm, isVertical, showCenterCut) {
+  const dpr = window.devicePixelRatio || 1;
+  const paperPx = Math.max(1, Math.round(lengthMm * pxPerMm));
+  const thick = 26;
+  const cssW = isVertical ? thick : paperPx;
+  const cssH = isVertical ? paperPx : thick;
+
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(cssH * dpr);
+  canvas.style.width = `${cssW}px`;
+  canvas.style.height = `${cssH}px`;
+
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, cssW, cssH);
+
+  const labelStepMm = chooseRulerLabelStepMm(pxPerMm, state.rulerUnit);
+  const drawMinorMm = pxPerMm >= 1.9;
+  ctx.font = '600 9.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif';
+
+  for (let mm = 0; mm <= lengthMm + 0.001; mm += 1) {
+    const isMajor = mm % 10 === 0;
+    const isMid = !isMajor && (mm % 5 === 0);
+    const isLabeled = mm % labelStepMm === 0;
+    if (!isMajor && !isMid && !drawMinorMm) continue;
+
+    const pos = Math.round(mm * pxPerMm) + 0.5;
+    const tickLen = isLabeled ? 10 : (isMajor ? 8 : (isMid ? 5.5 : 3));
+
+    ctx.strokeStyle = isLabeled
+      ? 'rgba(243, 246, 248, 0.90)'
+      : (isMajor ? 'rgba(200, 214, 224, 0.62)' : 'rgba(165, 184, 196, 0.40)');
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (isVertical) {
+      ctx.moveTo(thick - tickLen, pos);
+      ctx.lineTo(thick, pos);
+    } else {
+      ctx.moveTo(pos, thick - tickLen);
+      ctx.lineTo(pos, thick);
+    }
+    ctx.stroke();
+
+    if (isLabeled) {
+      const label = state.rulerUnit === 'cm' ? String(mm / 10) : String(mm);
+      const halfW = ctx.measureText(label).width / 2;
+      ctx.fillStyle = 'rgba(218, 229, 236, 0.92)';
+      ctx.textBaseline = 'middle';
+
+      if (isVertical) {
+        ctx.save();
+        if (pos - halfW < 2) {
+          ctx.translate(8, 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'right';
+        } else if (pos + halfW > paperPx - 2) {
+          ctx.translate(8, paperPx - 2);
+          ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'left';
+        } else {
+          ctx.translate(8, pos);
+          ctx.rotate(-Math.PI / 2);
+          ctx.textAlign = 'center';
+        }
+        ctx.fillText(label, 0, 0);
+        ctx.restore();
+      } else {
+        if (pos - halfW < 2) {
+          ctx.textAlign = 'left';
+          ctx.fillText(label, 2, 8);
+        } else if (pos + halfW > paperPx - 2) {
+          ctx.textAlign = 'right';
+          ctx.fillText(label, paperPx - 2, 8);
+        } else {
+          ctx.textAlign = 'center';
+          ctx.fillText(label, pos, 8);
+        }
+      }
+    }
+  }
+
+  if (showCenterCut) {
+    const midPos = Math.round((lengthMm / 2) * pxPerMm) + 0.5;
+    ctx.strokeStyle = 'rgba(216, 168, 90, 0.95)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    if (isVertical) {
+      ctx.moveTo(0, midPos);
+      ctx.lineTo(thick, midPos);
+    } else {
+      ctx.moveTo(midPos, 0);
+      ctx.lineTo(midPos, thick);
+    }
+    ctx.stroke();
+  }
+}
+
+window.paperframeToggleRulers = function() {
+  state.showRulers = !state.showRulers;
+  const bridge = getNativeBridge();
+  if (bridge) {
+    bridge.postMessage({ action: 'syncRulerMenu', visible: state.showRulers });
+  }
+  renderPages();
+};
 
 function updateLayoutUI() {
   const twoUp = isTwoUp();
@@ -1015,13 +1800,13 @@ function updateLayoutUI() {
 
   const slotSection = document.getElementById('activeSlotSection');
   slotSection.style.display = twoUp ? 'flex' : 'none';
-  document.getElementById('btnFill').textContent = twoUp ? 'Fill Slot' : 'Fill Paper';
+  document.getElementById('btnFill').textContent = twoUp ? t('fillSlot') : t('fillPaper');
 
   if (twoUp) {
     const shortLbl = getSlotShortLabel();
     document.getElementById('activeSheetBadge').textContent = getLayoutSummaryLabel();
-    document.getElementById('btnSlot0').textContent = `Slot 1 (${shortLbl})`;
-    document.getElementById('btnSlot1').textContent = `Slot 2 (${shortLbl})`;
+    document.getElementById('btnSlot0').textContent = t('slotN', { n: 1, label: shortLbl });
+    document.getElementById('btnSlot1').textContent = t('slotN', { n: 2, label: shortLbl });
     document.getElementById('btnSlot0').classList.toggle('active', state.activeSlot === 0);
     document.getElementById('btnSlot1').classList.toggle('active', state.activeSlot === 1);
 
@@ -1053,37 +1838,87 @@ function renderPages() {
   document.getElementById('btnPrint').disabled = !anyLoaded;
   document.getElementById('btnOpenPreview').disabled = !curLoaded;
   document.getElementById('btnExportPng').disabled = !curLoaded;
+  updateEnhanceButtonsState();
 
-  if (hasPages) {
+  // Only show minimal page pager when there are multiple pages; never shift the layout buttons
+  if (state.pages.length > 1) {
     nav.style.display = 'flex';
-    const cur = curPage();
-    const multi = state.pages.length > 1;
-    document.getElementById('prevPage').style.display = multi ? 'inline-block' : 'none';
-    document.getElementById('nextPage').style.display = multi ? 'inline-block' : 'none';
-    document.getElementById('btnNewSheet').style.display = twoUp ? 'inline-block' : 'none';
-
-    if (twoUp) {
-      const active = curSlot();
-      const slotTag = `Slot ${state.activeSlot + 1}`;
-      const namePart = active && active.name ? ` · ${active.name}` : '';
-      document.getElementById('pageLabel').textContent = `Sheet ${state.currentPage + 1} / ${state.pages.length} — ${slotTag}${namePart}`;
-    } else {
-      const s = cur && cur.slots[0];
-      const titlePart = s && s.name ? ` — ${s.name}` : '';
-      document.getElementById('pageLabel').textContent = `Page ${state.currentPage + 1} / ${state.pages.length}${titlePart}`;
-    }
+    document.getElementById('pageLabel').textContent = t('pageCounter', {
+      cur: state.currentPage + 1,
+      total: state.pages.length
+    });
   } else {
     nav.style.display = 'none';
   }
 
   wrap.innerHTML = '';
   state.pages.forEach((p, idx) => {
+    const frame = document.createElement('div');
+    frame.className = 'paper-frame'
+      + (state.showRulers ? '' : ' no-rulers')
+      + (idx !== state.currentPage ? ' hidden-page' : '');
+
+    let cursorH = null;
+    let cursorV = null;
+
+    if (state.showRulers) {
+      const corner = document.createElement('button');
+      corner.type = 'button';
+      corner.className = 'ruler-corner';
+      corner.textContent = state.rulerUnit;
+      corner.title = t('rulerToggleUnitTitle');
+      corner.addEventListener('click', () => {
+        state.rulerUnit = state.rulerUnit === 'mm' ? 'cm' : 'mm';
+        renderPages();
+      });
+      frame.appendChild(corner);
+
+      const hWrap = document.createElement('div');
+      hWrap.className = 'ruler-h-wrap';
+      hWrap.style.width = `${Math.round(w * pxPerMm)}px`;
+      const hCanvas = document.createElement('canvas');
+      hCanvas.className = 'ruler-canvas';
+      drawRuler(hCanvas, w, pxPerMm, false, twoUp && state.landscape);
+      cursorH = document.createElement('div');
+      cursorH.className = 'ruler-cursor-h';
+      hWrap.appendChild(hCanvas);
+      hWrap.appendChild(cursorH);
+      frame.appendChild(hWrap);
+
+      const vWrap = document.createElement('div');
+      vWrap.className = 'ruler-v-wrap';
+      vWrap.style.height = `${Math.round(h * pxPerMm)}px`;
+      const vCanvas = document.createElement('canvas');
+      vCanvas.className = 'ruler-canvas';
+      drawRuler(vCanvas, h, pxPerMm, true, twoUp && !state.landscape);
+      cursorV = document.createElement('div');
+      cursorV.className = 'ruler-cursor-v';
+      vWrap.appendChild(vCanvas);
+      vWrap.appendChild(cursorV);
+      frame.appendChild(vWrap);
+    }
+
     const paper = document.createElement('div');
     paper.className = 'paper'
-      + (twoUp ? ' two-up ' + (state.landscape ? 'orient-landscape' : 'orient-portrait') : '')
-      + (idx !== state.currentPage ? ' hidden-page' : '');
-    paper.style.width = `${w * pxPerMm}px`;
-    paper.style.height = `${h * pxPerMm}px`;
+      + (twoUp ? ' two-up ' + (state.landscape ? 'orient-landscape' : 'orient-portrait') : '');
+    paper.style.width = `${Math.round(w * pxPerMm)}px`;
+    paper.style.height = `${Math.round(h * pxPerMm)}px`;
+
+    if (state.showRulers && cursorH && cursorV) {
+      paper.addEventListener('mousemove', (ev) => {
+        const rect = paper.getBoundingClientRect();
+        const x = Math.max(0, Math.min(rect.width, ev.clientX - rect.left));
+        const y = Math.max(0, Math.min(rect.height, ev.clientY - rect.top));
+        cursorH.style.left = `${x}px`;
+        cursorH.style.display = 'block';
+        cursorV.style.top = `${y}px`;
+        cursorV.style.display = 'block';
+      });
+      paper.addEventListener('mouseleave', () => {
+        cursorH.style.display = 'none';
+        cursorV.style.display = 'none';
+      });
+    }
 
     const slotCount = twoUp ? 2 : 1;
     for (let sIdx = 0; sIdx < slotCount; sIdx++) {
@@ -1101,6 +1936,7 @@ function renderPages() {
         const img = document.createElement('img');
         img.className = 'art-img';
         img.src = s.src;
+        img.style.filter = buildFilterString(s);
 
         if (s.natW && s.natH) {
           const rot90 = Math.abs(s.rotDeg % 180) === 90;
@@ -1118,26 +1954,6 @@ function renderPages() {
         }
         slotEl.appendChild(img);
 
-        if (s.text) {
-          const txt = document.createElement('div');
-          txt.className = 'text-overlay';
-          txt.textContent = s.text;
-          txt.style.fontSize = `${(s.textSize * 0.352778 / sh) * (sh * pxPerMm)}px`;
-          txt.style.color = s.textColor;
-          txt.style.fontFamily = s.textFont;
-          txt.style.left = `${50 + (s.textXMm / sw) * 100}%`;
-          txt.style.top = `${50 + (s.textYMm / sh) * 100}%`;
-          txt.style.transform = 'translate(-50%, -50%)';
-          txt.addEventListener('mousedown', (e) => {
-            if (twoUp && state.activeSlot !== sIdx) {
-              state.activeSlot = sIdx;
-              syncInputs();
-            }
-            startDragText(e, idx, sIdx);
-          });
-          slotEl.appendChild(txt);
-        }
-
         if (twoUp) {
           const badge = document.createElement('div');
           badge.className = 'slot-badge';
@@ -1145,8 +1961,23 @@ function renderPages() {
           slotEl.appendChild(badge);
         }
 
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'slot-delete-btn';
+        delBtn.title = t('deleteSlotTitle');
+        delBtn.setAttribute('aria-label', t('deleteSlotTitle'));
+        delBtn.textContent = '×';
+        delBtn.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+        });
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteSlot(idx, sIdx);
+        });
+        slotEl.appendChild(delBtn);
+
         slotEl.addEventListener('mousedown', (e) => {
-          if (e.target.classList.contains('text-overlay')) return;
+          if (e.target.classList.contains('slot-delete-btn')) return;
           if (twoUp && state.activeSlot !== sIdx) {
             state.activeSlot = sIdx;
             syncInputs();
@@ -1157,12 +1988,10 @@ function renderPages() {
         const prompt = document.createElement('div');
         prompt.className = 'slot-empty-prompt';
         const shortLbl = getSlotShortLabel();
-        const roundedW = Math.round(sw * 10) / 10;
-        const roundedH = Math.round(sh * 10) / 10;
         prompt.innerHTML = `
           <div class="slot-empty-plus">+</div>
-          <div class="slot-empty-title">Add Photo ${sIdx + 1}</div>
-          <div class="slot-empty-sub">${shortLbl} (${roundedW} × ${roundedH} mm)<br />Click or drop image</div>
+          <div class="slot-empty-title">${t('addPhotoSlot', { n: sIdx + 1 })}</div>
+          <div class="slot-empty-sub">${shortLbl} (${formatCm(sw)} × ${formatCm(sh)} cm / ${formatMm(sw)} × ${formatMm(sh)} mm)<br />${t('clickOrDrop')}</div>
         `;
         slotEl.appendChild(prompt);
 
@@ -1234,7 +2063,8 @@ function renderPages() {
       }
     }
 
-    wrap.appendChild(paper);
+    frame.appendChild(paper);
+    wrap.appendChild(frame);
   });
 }
 
@@ -1263,24 +2093,45 @@ function startDragImage(e, pageIdx, slotIdx) {
   window.addEventListener('mouseup', onUp);
 }
 
-function startDragText(e, pageIdx, slotIdx) {
-  e.stopPropagation();
-  const s = state.pages[pageIdx] && state.pages[pageIdx].slots[slotIdx];
-  if (!s) return;
-  const pxPerMm = getScreenPxPerMm();
-  const startX = e.clientX, startY = e.clientY;
-  const origX = s.textXMm, origY = s.textYMm;
-  function onMove(ev) {
-    s.textXMm = Math.round((origX + (ev.clientX - startX) / pxPerMm) * 10) / 10;
-    s.textYMm = Math.round((origY + (ev.clientY - startY) / pxPerMm) * 10) / 10;
-    renderPages();
+function formatSigned(val) {
+  const n = Math.round(val || 0);
+  return n > 0 ? `+${n}` : String(n);
+}
+
+function updateEnhanceButtonsState() {
+  const s = curSlot();
+  const hasPhoto = Boolean(s && s.natW > 0);
+  const busy = nativeState.enhanceBusy;
+  document.getElementById('btnLocalEnhance').disabled = !hasPhoto || busy;
+  document.getElementById('btnAiEnhance').disabled = !hasPhoto || busy;
+  const revertBtn = document.getElementById('btnAiRevert');
+  const canRevert = Boolean(s && s.originalSrc);
+  revertBtn.style.display = canRevert ? 'block' : 'none';
+  revertBtn.disabled = !canRevert || busy;
+}
+
+function updateApiKeyIndicators() {
+  const keyBtn = document.getElementById('btnApiKey');
+  keyBtn.textContent = nativeState.hasApiKey ? t('apiKeySet') : t('apiKeyBtn');
+  keyBtn.classList.toggle('active', nativeState.hasApiKey);
+  const statusEl = document.getElementById('apiKeyModalStatus');
+  if (statusEl) {
+    statusEl.textContent = nativeState.hasApiKey
+      ? t('apiModalSaved', { masked: nativeState.maskedKey })
+      : t('apiModalNone');
   }
-  function onUp() {
-    window.removeEventListener('mousemove', onMove);
-    window.removeEventListener('mouseup', onUp);
+  document.getElementById('btnApiClear').disabled = !nativeState.hasApiKey;
+}
+
+function setEnhanceStatus(msg, isError) {
+  const el = document.getElementById('enhanceStatus');
+  if (!msg) {
+    el.textContent = '';
+    el.className = 'enhance-status';
+    return;
   }
-  window.addEventListener('mousemove', onMove);
-  window.addEventListener('mouseup', onUp);
+  el.textContent = msg;
+  el.className = 'enhance-status visible' + (isError ? ' error' : '');
 }
 
 function syncInputs() {
@@ -1292,7 +2143,15 @@ function syncInputs() {
     document.getElementById('rotNum').value = 0;
     document.getElementById('offX').value = 0;
     document.getElementById('offY').value = 0;
-    document.getElementById('textContent').value = '';
+    document.getElementById('adjBrightness').value = 0;
+    document.getElementById('adjContrast').value = 0;
+    document.getElementById('adjSaturation').value = 0;
+    document.getElementById('valBrightness').textContent = '0';
+    document.getElementById('valContrast').textContent = '0';
+    document.getElementById('valSaturation').textContent = '0';
+    document.getElementById('btnBW').classList.remove('active');
+    document.getElementById('btnBW').textContent = t('bwToggle');
+    updateEnhanceButtonsState();
     return;
   }
   document.getElementById('scaleRange').value = s.scalePct;
@@ -1301,10 +2160,16 @@ function syncInputs() {
   document.getElementById('rotNum').value = s.rotDeg;
   document.getElementById('offX').value = s.xMm;
   document.getElementById('offY').value = s.yMm;
-  document.getElementById('textContent').value = s.text;
-  document.getElementById('textSize').value = s.textSize;
-  document.getElementById('textColor').value = s.textColor;
-  document.getElementById('textFont').value = s.textFont;
+  document.getElementById('adjBrightness').value = s.brightness || 0;
+  document.getElementById('adjContrast').value = s.contrast || 0;
+  document.getElementById('adjSaturation').value = s.saturation || 0;
+  document.getElementById('valBrightness').textContent = formatSigned(s.brightness);
+  document.getElementById('valContrast').textContent = formatSigned(s.contrast);
+  document.getElementById('valSaturation').textContent = formatSigned(s.saturation);
+  const bwBtn = document.getElementById('btnBW');
+  bwBtn.classList.toggle('active', Boolean(s.bw));
+  bwBtn.textContent = s.bw ? t('bwActive') : t('bwToggle');
+  updateEnhanceButtonsState();
 }
 
 function loadImageElement(src) {
@@ -1337,6 +2202,8 @@ async function renderPageToDataURL(p) {
     })
   );
 
+  const canFilter = supportsCanvasFilter();
+
   loaded.forEach((entry, sIdx) => {
     if (!entry) return;
     const { slot: s, img } = entry;
@@ -1361,23 +2228,23 @@ async function renderPageToDataURL(p) {
     const cx = sx + sw / 2 + (s.xMm / rect.w) * sw;
     const cy = sy + sh / 2 + (s.yMm / rect.h) * sh;
 
+    const filterStr = buildFilterString(s);
+    const needsFilter = filterStr !== 'none';
+
     ctx.save();
     ctx.translate(cx, cy);
     ctx.rotate((s.rotDeg * Math.PI) / 180);
-    ctx.drawImage(img, -dispW_px / 2, -dispH_px / 2, dispW_px, dispH_px);
-    ctx.restore();
-
-    if (s.text) {
-      const tx = sx + sw / 2 + (s.textXMm / rect.w) * sw;
-      const ty = sy + sh / 2 + (s.textYMm / rect.h) * sh;
-      const fontPx = (s.textSize * 0.352778 / 25.4) * dpi;
-      ctx.fillStyle = s.textColor;
-      ctx.font = `${fontPx}px ${s.textFont}`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(s.text, tx, ty);
+    if (needsFilter && canFilter) {
+      ctx.filter = filterStr;
+      ctx.drawImage(img, -dispW_px / 2, -dispH_px / 2, dispW_px, dispH_px);
+      ctx.filter = 'none';
+    } else if (needsFilter) {
+      const filteredCanvas = createFilteredOffscreenCanvas(img, s);
+      ctx.drawImage(filteredCanvas, -dispW_px / 2, -dispH_px / 2, dispW_px, dispH_px);
+    } else {
+      ctx.drawImage(img, -dispW_px / 2, -dispH_px / 2, dispW_px, dispH_px);
     }
-
+    ctx.restore();
     ctx.restore();
   });
 
@@ -1385,9 +2252,9 @@ async function renderPageToDataURL(p) {
 }
 
 function getSuggestedExportName(w, h) {
-  if (state.layout === '2xA5') return `paperframe-2xA5-on-A4-${w}x${h}mm.png`;
-  if (state.layout === '2xA4') return `paperframe-2xA4-on-A3-${w}x${h}mm.png`;
-  return `paperframe-${w}x${h}mm.png`;
+  if (state.layout === '2xA5') return `paperframe-2xA5-on-A4-${formatMm(w)}x${formatMm(h)}mm.png`;
+  if (state.layout === '2xA4') return `paperframe-2xA4-on-A3-${formatMm(w)}x${formatMm(h)}mm.png`;
+  return `paperframe-${formatMm(w)}x${formatMm(h)}mm.png`;
 }
 
 window.paperframeRequestPrint = async function() {
@@ -1400,7 +2267,7 @@ window.paperframeRequestPrint = async function() {
   const btn = document.getElementById('btnPrint');
   btn.disabled = true;
   const orig = btn.textContent;
-  btn.textContent = 'Preparing Print…';
+  btn.textContent = t('preparingPrint');
   try {
     const rendered = [];
     for (const p of state.pages) {
@@ -1450,7 +2317,138 @@ async function openCurrentInPreview() {
     bridge.postMessage({ action: 'openInPreview', image: dataUrl, suggestedName });
   }
 }
+window.paperframeRequestOpenPreview = openCurrentInPreview;
 
+async function prepareImageForUpload(src, maxSide, asJpegIfLarge) {
+  const img = await loadImageElement(src);
+  const w = img.naturalWidth || img.width;
+  const h = img.naturalHeight || img.height;
+  const needsResize = Math.max(w, h) > maxSide;
+  const isStandardMime = /^data:image\/(png|jpeg|webp);base64,/i.test(src);
+
+  if (!needsResize && isStandardMime && src.length < 8_000_000) {
+    return src;
+  }
+
+  const ratio = needsResize ? (maxSide / Math.max(w, h)) : 1;
+  const tw = Math.max(1, Math.round(w * ratio));
+  const th = Math.max(1, Math.round(h * ratio));
+  const c = document.createElement('canvas');
+  c.width = tw;
+  c.height = th;
+  const ctx = c.getContext('2d');
+  ctx.drawImage(img, 0, 0, tw, th);
+
+  if (asJpegIfLarge) {
+    const jpegUrl = c.toDataURL('image/jpeg', 0.92);
+    if (jpegUrl.length < 9_000_000) return jpegUrl;
+  }
+  return c.toDataURL('image/png');
+}
+
+async function runEnhance(mode) {
+  const s = curSlot();
+  const bridge = getNativeBridge();
+  if (!s || !s.natW || nativeState.enhanceBusy) return;
+
+  if (!bridge) {
+    setEnhanceStatus('Native macOS bridge unavailable.', true);
+    return;
+  }
+
+  if (mode === 'gemini' && !nativeState.hasApiKey) {
+    nativeState.openApiAfterSave = true;
+    openApiKeyModal();
+    return;
+  }
+
+  const pageIdx = state.currentPage;
+  const slotIdx = getActiveSlotIdx();
+  const resolution = document.getElementById('aiResSelect').value || '2K';
+  const requestId = `enh-${++enhanceSeq}`;
+
+  nativeState.enhanceBusy = true;
+  nativeState.pendingEnhanceReq = { requestId, pageIdx, slotIdx, mode, resolution };
+  updateEnhanceButtonsState();
+  setEnhanceStatus(
+    mode === 'local' ? t('enhancingLocal') : t('enhancingAi', { res: resolution }),
+    false
+  );
+
+  try {
+    if (mode === 'local') {
+      const prepared = await prepareImageForUpload(s.src, 4096, false);
+      bridge.postMessage({
+        action: 'localEnhanceImage',
+        requestId,
+        dataUrl: prepared
+      });
+    } else {
+      const prepared = await prepareImageForUpload(s.src, 2400, true);
+      bridge.postMessage({
+        action: 'enhanceImage',
+        requestId,
+        dataUrl: prepared,
+        resolution
+      });
+    }
+  } catch (err) {
+    nativeState.enhanceBusy = false;
+    nativeState.pendingEnhanceReq = null;
+    updateEnhanceButtonsState();
+    setEnhanceStatus(err && err.message ? err.message : 'Failed to prepare photo.', true);
+  }
+}
+
+function revertEnhancement() {
+  const s = curSlot();
+  if (!s || !s.originalSrc) return;
+  const pageIdx = state.currentPage;
+  const slotIdx = getActiveSlotIdx();
+  const origSrc = s.originalSrc;
+  const origW = s.originalNatW;
+  const origH = s.originalNatH;
+
+  s.src = origSrc;
+  s.natW = origW;
+  s.natH = origH;
+  s.originalSrc = null;
+  s.originalNatW = 0;
+  s.originalNatH = 0;
+  s.enhancedMode = null;
+
+  fitSlot(pageIdx, slotIdx, 'fill');
+  setEnhanceStatus('', false);
+  syncInputs();
+  renderPages();
+}
+
+function openApiKeyModal() {
+  updateApiKeyIndicators();
+  document.getElementById('apiKeyInput').value = '';
+  document.getElementById('apiKeyModal').classList.add('open');
+  setTimeout(() => document.getElementById('apiKeyInput').focus(), 40);
+}
+
+function closeApiKeyModal() {
+  document.getElementById('apiKeyModal').classList.remove('open');
+  nativeState.openApiAfterSave = false;
+}
+
+// Language switcher
+document.getElementById('langSelect').addEventListener('change', (e) => {
+  i18n.setLanguage(e.target.value);
+  document.getElementById('canvasStage').setAttribute('data-drop-label', t('dropOverlay'));
+  updateApiKeyIndicators();
+  syncInputs();
+  renderPages();
+  if (nativeState.updatePayload) {
+    window.paperframeUpdateAvailable(nativeState.updatePayload);
+  }
+});
+document.getElementById('canvasStage').setAttribute('data-drop-label', t('dropOverlay'));
+
+// Layout switcher & quick starts
 document.getElementById('layoutSingle').addEventListener('click', () => setLayout('single'));
 document.getElementById('layout2xA5').addEventListener('click', () => setLayout('2xA5'));
 document.getElementById('layout2xA4').addEventListener('click', () => setLayout('2xA4'));
@@ -1463,6 +2461,7 @@ document.getElementById('quick2xA4').addEventListener('click', (e) => {
   setLayout('2xA4');
 });
 
+// Active slot actions
 document.getElementById('btnSlot0').addEventListener('click', () => {
   if (!isTwoUp()) return;
   state.activeSlot = 0;
@@ -1500,24 +2499,16 @@ document.getElementById('btnReplaceSlot').addEventListener('click', () => {
   triggerOpenFiles();
 });
 document.getElementById('btnClearSlot').addEventListener('click', () => {
-  const p = curPage();
-  if (!p || !isTwoUp()) return;
-  p.slots[state.activeSlot] = null;
-  syncInputs();
-  renderPages();
+  if (!isTwoUp()) return;
+  deleteSlot(state.currentPage, state.activeSlot);
 });
 
+// Paper size & orientation
 document.getElementById('paperPreset').addEventListener('change', (e) => {
   const val = e.target.value;
   if (isTwoUp()) {
-    if (val === '210,297') {
-      setLayout('2xA5');
-      return;
-    }
-    if (val === '297,420') {
-      setLayout('2xA4');
-      return;
-    }
+    if (val === '210,297') { setLayout('2xA5'); return; }
+    if (val === '297,420') { setLayout('2xA4'); return; }
     setLayout('single');
   }
   const customRow = document.getElementById('customSizeRow');
@@ -1565,6 +2556,8 @@ document.getElementById('showGuides').addEventListener('change', (e) => {
   state.showGuides = e.target.checked;
   renderPages();
 });
+
+// Scale & rotate (including -1% / +1% step buttons)
 document.getElementById('btnFill').addEventListener('click', () => {
   fitSlot(state.currentPage, getActiveSlotIdx(), 'fill');
   syncInputs();
@@ -1579,7 +2572,14 @@ document.getElementById('btnCenter').addEventListener('click', () => {
   const s = curSlot(); if (!s) return;
   s.xMm = 0; s.yMm = 0; syncInputs(); renderPages();
 });
-
+function stepScale(delta) {
+  const s = curSlot(); if (!s) return;
+  s.scalePct = Math.max(5, Math.min(800, Math.round((s.scalePct + delta) * 10) / 10));
+  syncInputs();
+  renderPages();
+}
+document.getElementById('btnScaleMinus').addEventListener('click', () => stepScale(-1));
+document.getElementById('btnScalePlus').addEventListener('click', () => stepScale(1));
 document.getElementById('scaleRange').addEventListener('input', (e) => {
   const s = curSlot(); if (!s) return;
   s.scalePct = parseFloat(e.target.value); syncInputs(); renderPages();
@@ -1596,6 +2596,108 @@ document.getElementById('btnRotL').addEventListener('click', () => { const s = c
 document.getElementById('btnRotR').addEventListener('click', () => { const s = curSlot(); if (!s) return; s.rotDeg += 90; syncInputs(); renderPages(); });
 document.getElementById('btnRot0').addEventListener('click', () => { const s = curSlot(); if (!s) return; s.rotDeg = 0; syncInputs(); renderPages(); });
 
+// Image adjustments (brightness, contrast, saturation, black & white)
+function setAdjustment(field, value) {
+  const s = curSlot(); if (!s) return;
+  s[field] = Math.max(-100, Math.min(100, Math.round(value)));
+  syncInputs();
+  renderPages();
+}
+function stepAdjustment(field, delta) {
+  const s = curSlot(); if (!s) return;
+  setAdjustment(field, (s[field] || 0) + delta);
+}
+document.getElementById('adjBrightness').addEventListener('input', (e) => setAdjustment('brightness', parseFloat(e.target.value)));
+document.getElementById('adjContrast').addEventListener('input', (e) => setAdjustment('contrast', parseFloat(e.target.value)));
+document.getElementById('adjSaturation').addEventListener('input', (e) => setAdjustment('saturation', parseFloat(e.target.value)));
+document.getElementById('btnBrightMinus').addEventListener('click', () => stepAdjustment('brightness', -1));
+document.getElementById('btnBrightPlus').addEventListener('click', () => stepAdjustment('brightness', 1));
+document.getElementById('btnContrastMinus').addEventListener('click', () => stepAdjustment('contrast', -1));
+document.getElementById('btnContrastPlus').addEventListener('click', () => stepAdjustment('contrast', 1));
+document.getElementById('btnSatMinus').addEventListener('click', () => stepAdjustment('saturation', -1));
+document.getElementById('btnSatPlus').addEventListener('click', () => stepAdjustment('saturation', 1));
+document.getElementById('btnBW').addEventListener('click', () => {
+  const s = curSlot(); if (!s) return;
+  s.bw = !s.bw;
+  syncInputs();
+  renderPages();
+});
+document.getElementById('btnResetAdj').addEventListener('click', () => {
+  const s = curSlot(); if (!s) return;
+  s.brightness = 0;
+  s.contrast = 0;
+  s.saturation = 0;
+  s.bw = false;
+  syncInputs();
+  renderPages();
+});
+
+// Photo Enhance buttons & API key modal
+document.getElementById('btnLocalEnhance').addEventListener('click', () => runEnhance('local'));
+document.getElementById('btnAiEnhance').addEventListener('click', () => runEnhance('gemini'));
+document.getElementById('btnAiRevert').addEventListener('click', revertEnhancement);
+document.getElementById('btnApiKey').addEventListener('click', openApiKeyModal);
+document.getElementById('btnApiCancel').addEventListener('click', closeApiKeyModal);
+document.getElementById('apiKeyModal').addEventListener('click', (e) => {
+  if (e.target.id === 'apiKeyModal') closeApiKeyModal();
+});
+document.getElementById('btnOpenAiStudio').addEventListener('click', () => {
+  const bridge = getNativeBridge();
+  const url = 'https://aistudio.google.com/apikey';
+  if (bridge) {
+    bridge.postMessage({ action: 'openExternalUrl', url });
+  } else {
+    window.open(url, '_blank');
+  }
+});
+document.getElementById('btnApiSave').addEventListener('click', () => {
+  const key = document.getElementById('apiKeyInput').value.trim();
+  const bridge = getNativeBridge();
+  if (bridge && key) {
+    const shouldResumeEnhance = nativeState.openApiAfterSave;
+    bridge.postMessage({ action: 'saveApiKey', apiKey: key });
+    nativeState.hasApiKey = true;
+    closeApiKeyModal();
+    if (shouldResumeEnhance) {
+      setTimeout(() => runEnhance('gemini'), 80);
+    }
+  } else {
+    closeApiKeyModal();
+  }
+});
+document.getElementById('btnApiClear').addEventListener('click', () => {
+  const bridge = getNativeBridge();
+  if (bridge) {
+    bridge.postMessage({ action: 'clearApiKey' });
+  }
+  nativeState.hasApiKey = false;
+  nativeState.maskedKey = '';
+  updateApiKeyIndicators();
+});
+
+// Update banner actions
+document.getElementById('btnDownloadUpdate').addEventListener('click', () => {
+  const p = nativeState.updatePayload;
+  if (!p) return;
+  const bridge = getNativeBridge();
+  const targetUrl = p.downloadUrl || p.releaseUrl;
+  if (bridge && targetUrl) {
+    bridge.postMessage({ action: 'openExternalUrl', url: targetUrl });
+  }
+});
+document.getElementById('btnReleaseNotes').addEventListener('click', () => {
+  const p = nativeState.updatePayload;
+  if (!p || !p.releaseUrl) return;
+  const bridge = getNativeBridge();
+  if (bridge) {
+    bridge.postMessage({ action: 'openExternalUrl', url: p.releaseUrl });
+  }
+});
+document.getElementById('btnDismissUpdate').addEventListener('click', () => {
+  document.getElementById('updateBanner').classList.remove('visible');
+});
+
+// Nudge position
 function nudge(dx, dy) {
   const s = curSlot(); if (!s) return;
   s.xMm = Math.round((s.xMm + dx) * 10) / 10;
@@ -1610,12 +2712,7 @@ document.getElementById('nudgeCenter').addEventListener('click', () => { const s
 document.getElementById('offX').addEventListener('input', (e) => { const s = curSlot(); if (!s) return; s.xMm = parseFloat(e.target.value) || 0; renderPages(); });
 document.getElementById('offY').addEventListener('input', (e) => { const s = curSlot(); if (!s) return; s.yMm = parseFloat(e.target.value) || 0; renderPages(); });
 
-document.getElementById('textContent').addEventListener('input', (e) => { const s = curSlot(); if (!s) return; s.text = e.target.value; renderPages(); });
-document.getElementById('textSize').addEventListener('input', (e) => { const s = curSlot(); if (!s) return; s.textSize = parseFloat(e.target.value) || 24; renderPages(); });
-document.getElementById('textColor').addEventListener('input', (e) => { const s = curSlot(); if (!s) return; s.textColor = e.target.value; renderPages(); });
-document.getElementById('textFont').addEventListener('change', (e) => { const s = curSlot(); if (!s) return; s.textFont = e.target.value; renderPages(); });
-document.getElementById('btnResetText').addEventListener('click', () => { const s = curSlot(); if (!s) return; s.textXMm = 0; s.textYMm = 0; renderPages(); });
-
+// Page nav & Reset All
 document.getElementById('prevPage').addEventListener('click', () => {
   state.currentPage = (state.currentPage - 1 + state.pages.length) % state.pages.length;
   syncInputs(); renderPages();
@@ -1624,37 +2721,9 @@ document.getElementById('nextPage').addEventListener('click', () => {
   state.currentPage = (state.currentPage + 1) % state.pages.length;
   syncInputs(); renderPages();
 });
-document.getElementById('btnNewSheet').addEventListener('click', () => {
-  if (!isTwoUp()) return;
-  state.pages.push({ slots: [null, null] });
-  state.currentPage = state.pages.length - 1;
-  state.activeSlot = 0;
-  syncInputs();
-  renderPages();
-});
-document.getElementById('removePage').addEventListener('click', () => {
-  if (state.pages.length === 0) return;
-  const cur = curPage();
-  if (isTwoUp() && state.pages.length === 1) {
-    if (pageHasPhoto(cur) || cur.slots.some(Boolean)) {
-      state.pages[0] = { slots: [null, null] };
-      state.activeSlot = 0;
-      syncInputs();
-      renderPages();
-      return;
-    }
-    setLayout('single');
-    return;
-  }
-  state.pages.splice(state.currentPage, 1);
-  if (state.currentPage >= state.pages.length) {
-    state.currentPage = Math.max(0, state.pages.length - 1);
-  }
-  syncInputs();
-  renderPages();
-});
+document.getElementById('btnResetAll').addEventListener('click', resetAll);
 
-document.getElementById('btnAddFiles').addEventListener('click', triggerOpenFiles);
+// File input & Drag/drop
 document.getElementById('emptyDropzone').addEventListener('click', triggerOpenFiles);
 
 function loadLocalFiles(fileList) {
@@ -1689,13 +2758,31 @@ document.body.addEventListener('drop', (e) => {
 });
 
 window.addEventListener('keydown', (e) => {
+  const modalOpen = document.getElementById('apiKeyModal').classList.contains('open');
+  if (e.key === 'Escape' && modalOpen) {
+    closeApiKeyModal();
+    return;
+  }
+  if (modalOpen) return;
+
   if (!getNativeBridge() && (e.metaKey || e.ctrlKey)) {
     const k = e.key.toLowerCase();
     if (k === 'p') { e.preventDefault(); window.paperframeRequestPrint(); return; }
     if (k === 's') { e.preventDefault(); window.paperframeRequestSavePng(); return; }
     if (k === 'o') { e.preventDefault(); triggerOpenFiles(); return; }
+    if (k === 'r' && !e.shiftKey) { e.preventDefault(); window.paperframeToggleRulers(); return; }
   }
-  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const activeTag = document.activeElement ? document.activeElement.tagName : '';
+  if (['INPUT', 'SELECT', 'TEXTAREA'].includes(activeTag)) return;
+
+  if (e.key === 'Backspace' || e.key === 'Delete') {
+    if (curSlot()) {
+      e.preventDefault();
+      deleteSlot(state.currentPage, getActiveSlotIdx());
+    }
+    return;
+  }
+
   if (isTwoUp() && (e.key === '1' || e.key === '2')) {
     state.activeSlot = e.key === '1' ? 0 : 1;
     syncInputs();
@@ -1710,10 +2797,11 @@ window.addEventListener('keydown', (e) => {
 });
 
 window.addEventListener('resize', renderPages);
-document.getElementById('btnPrint').addEventListener('click', window.paperframeRequestPrint);
 document.getElementById('btnOpenPreview').addEventListener('click', openCurrentInPreview);
+document.getElementById('btnPrint').addEventListener('click', window.paperframeRequestPrint);
 document.getElementById('btnExportPng').addEventListener('click', window.paperframeRequestSavePng);
 
+syncInputs();
 renderPages();
 const bridge = getNativeBridge();
 if (bridge) {

@@ -60,7 +60,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     private var pendingURLs: [URL] = []
     private var isWebViewReady = false
 
+    private let updateChecker = UpdateChecker()
+    private let geminiEnhancer = GeminiEnhancer()
+    private var autoCheckMenuItem: NSMenuItem?
+    private var showRulersMenuItem: NSMenuItem?
+
     func applicationDidFinishLaunching(_ notification: Notification) {
+        updateChecker.onUpdateAvailable = { [weak self] payload in
+            self?.pushUpdateBanner(payload)
+        }
+
         buildMenuBar()
         buildWindow()
 
@@ -110,7 +119,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
     }
 
     private func buildWindow() {
-        let contentRect = NSRect(x: 0, y: 0, width: 1220, height: 820)
+        let contentRect = NSRect(x: 0, y: 0, width: 1280, height: 860)
         window = NSWindow(
             contentRect: contentRect,
             styleMask: [.titled, .closable, .miniaturizable, .resizable],
@@ -118,7 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
             defer: false
         )
         window.title = "Paperframe"
-        window.minSize = NSSize(width: 900, height: 620)
+        window.minSize = NSSize(width: 960, height: 660)
         window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = NSColor(calibratedRed: 0.047, green: 0.078, blue: 0.106, alpha: 1.0)
         window.titlebarAppearsTransparent = true
@@ -146,6 +155,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         appMenuItem.submenu = appMenu
         appMenu.addItem(withTitle: "About Paperframe", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
         appMenu.addItem(NSMenuItem.separator())
+        appMenu.addItem(withTitle: "Check for Updates…", action: #selector(menuCheckForUpdates(_:)), keyEquivalent: "")
+        let autoItem = NSMenuItem(
+            title: "Check for Updates Automatically",
+            action: #selector(menuToggleAutoUpdates(_:)),
+            keyEquivalent: ""
+        )
+        autoItem.state = updateChecker.isAutoCheckEnabled ? .on : .off
+        appMenu.addItem(autoItem)
+        autoCheckMenuItem = autoItem
+        appMenu.addItem(withTitle: "Gemini API Key…", action: #selector(menuOpenApiKeyModal(_:)), keyEquivalent: "")
+        appMenu.addItem(NSMenuItem.separator())
         appMenu.addItem(withTitle: "Hide Paperframe", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
         let hideOthersItem = appMenu.addItem(withTitle: "Hide Others", action: #selector(NSApplication.hideOtherApplications(_:)), keyEquivalent: "h")
         hideOthersItem.keyEquivalentModifierMask = [.command, .option]
@@ -160,8 +180,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         fileMenuItem.submenu = fileMenu
         fileMenu.addItem(withTitle: "Open Images…", action: #selector(menuOpenFiles(_:)), keyEquivalent: "o")
         fileMenu.addItem(NSMenuItem.separator())
-        fileMenu.addItem(withTitle: "Save 300 DPI PNG…", action: #selector(menuSavePng(_:)), keyEquivalent: "s")
+        let previewItem = fileMenu.addItem(withTitle: "Open in Preview", action: #selector(menuOpenInPreview(_:)), keyEquivalent: "P")
+        previewItem.keyEquivalentModifierMask = [.command, .shift]
         fileMenu.addItem(withTitle: "Print…", action: #selector(menuPrint(_:)), keyEquivalent: "p")
+        fileMenu.addItem(withTitle: "Save 300 DPI PNG…", action: #selector(menuSavePng(_:)), keyEquivalent: "s")
+        fileMenu.addItem(NSMenuItem.separator())
+        let resetItem = fileMenu.addItem(withTitle: "Reset All", action: #selector(menuResetAll(_:)), keyEquivalent: "R")
+        resetItem.keyEquivalentModifierMask = [.command, .shift]
         fileMenu.addItem(NSMenuItem.separator())
         fileMenu.addItem(withTitle: "Close Window", action: #selector(NSWindow.performClose(_:)), keyEquivalent: "w")
 
@@ -177,6 +202,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         editMenu.addItem(withTitle: "Copy", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
         editMenu.addItem(withTitle: "Paste", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         editMenu.addItem(withTitle: "Select All", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+
+        // View menu
+        let viewMenuItem = NSMenuItem()
+        mainMenu.addItem(viewMenuItem)
+        let viewMenu = NSMenu(title: "View")
+        viewMenuItem.submenu = viewMenu
+        let rulersItem = NSMenuItem(
+            title: "Show Rulers",
+            action: #selector(menuToggleRulers(_:)),
+            keyEquivalent: "r"
+        )
+        rulersItem.state = .on
+        viewMenu.addItem(rulersItem)
+        showRulersMenuItem = rulersItem
 
         // Window menu
         let windowMenuItem = NSMenuItem()
@@ -196,8 +235,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         webView.evaluateJavaScript("window.paperframeRequestSavePng && window.paperframeRequestSavePng();", completionHandler: nil)
     }
 
+    @objc private func menuOpenInPreview(_ sender: Any?) {
+        webView.evaluateJavaScript("window.paperframeRequestOpenPreview && window.paperframeRequestOpenPreview();", completionHandler: nil)
+    }
+
     @objc private func menuPrint(_ sender: Any?) {
         webView.evaluateJavaScript("window.paperframeRequestPrint && window.paperframeRequestPrint();", completionHandler: nil)
+    }
+
+    @objc private func menuResetAll(_ sender: Any?) {
+        webView.evaluateJavaScript("window.paperframeRequestResetAll && window.paperframeRequestResetAll();", completionHandler: nil)
+    }
+
+    @objc private func menuCheckForUpdates(_ sender: Any?) {
+        updateChecker.checkNow(manual: true)
+    }
+
+    @objc private func menuToggleAutoUpdates(_ sender: Any?) {
+        let next = !updateChecker.isAutoCheckEnabled
+        updateChecker.isAutoCheckEnabled = next
+        autoCheckMenuItem?.state = next ? .on : .off
+    }
+
+    @objc private func menuOpenApiKeyModal(_ sender: Any?) {
+        showMainWindow()
+        webView.evaluateJavaScript("window.paperframeOpenApiKeyModal && window.paperframeOpenApiKeyModal();", completionHandler: nil)
+    }
+
+    @objc private func menuToggleRulers(_ sender: NSMenuItem?) {
+        webView.evaluateJavaScript("window.paperframeToggleRulers && window.paperframeToggleRulers();", completionHandler: nil)
     }
 
     private func openFilesPanel() {
@@ -222,6 +288,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         let urls = pendingURLs
         pendingURLs.removeAll()
         injectImageURLs(urls)
+    }
+
+    private func pushNativeState() {
+        let payload: [String: Any] = [
+            "hasApiKey": geminiEnhancer.hasApiKey(),
+            "maskedKey": geminiEnhancer.maskedKey(),
+            "appVersion": updateChecker.currentVersion,
+            "arch": updateChecker.architectureTag
+        ]
+        webView.callAsyncJavaScript(
+            "window.paperframeInitNative && window.paperframeInitNative(payload);",
+            arguments: ["payload": payload],
+            in: nil,
+            in: .page,
+            completionHandler: nil
+        )
+    }
+
+    private func pushUpdateBanner(_ payload: [String: Any]) {
+        guard isWebViewReady else { return }
+        webView.callAsyncJavaScript(
+            "window.paperframeUpdateAvailable && window.paperframeUpdateAvailable(payload);",
+            arguments: ["payload": payload],
+            in: nil,
+            in: .page,
+            completionHandler: nil
+        )
     }
 
     private func injectImageURLs(_ urls: [URL]) {
@@ -258,6 +351,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         return Data(base64Encoded: b64, options: .ignoreUnknownCharacters)
     }
 
+    private func sendEnhanceResult(requestId: String, ok: Bool, imageDataUrl: String? = nil, error: String? = nil) {
+        var payload: [String: Any] = [
+            "requestId": requestId,
+            "ok": ok
+        ]
+        if let imageDataUrl {
+            payload["imageDataUrl"] = imageDataUrl
+        }
+        if let error {
+            payload["error"] = error
+        }
+        webView.callAsyncJavaScript(
+            "window.paperframeEnhanceResult && window.paperframeEnhanceResult(payload);",
+            arguments: ["payload": payload],
+            in: nil,
+            in: .page,
+            completionHandler: nil
+        )
+    }
+
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
         guard let body = message.body as? [String: Any],
               let action = body["action"] as? String else { return }
@@ -265,7 +378,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
         switch action {
         case "ready":
             isWebViewReady = true
+            pushNativeState()
             flushPendingURLs()
+            updateChecker.checkIfDue()
 
         case "openFiles":
             openFilesPanel()
@@ -294,6 +409,55 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKScriptMessageHandler
                   let data = decodeDataURL(dataURL) else { return }
             let suggestedName = (body["suggestedName"] as? String) ?? "paperframe.png"
             openPngInPreview(data: data, suggestedName: suggestedName)
+
+        case "saveApiKey":
+            if let key = body["apiKey"] as? String {
+                try? geminiEnhancer.saveApiKey(key)
+            }
+            pushNativeState()
+
+        case "clearApiKey":
+            geminiEnhancer.clearApiKey()
+            pushNativeState()
+
+        case "localEnhanceImage":
+            guard let requestId = body["requestId"] as? String,
+                  let dataUrl = body["dataUrl"] as? String else { return }
+            LocalEnhancer.enhance(dataUrl: dataUrl) { [weak self] result in
+                switch result {
+                case .success(let enhancedUrl):
+                    self?.sendEnhanceResult(requestId: requestId, ok: true, imageDataUrl: enhancedUrl)
+                case .failure(let err):
+                    self?.sendEnhanceResult(requestId: requestId, ok: false, error: err.localizedDescription)
+                }
+            }
+
+        case "enhanceImage":
+            guard let requestId = body["requestId"] as? String,
+                  let dataUrl = body["dataUrl"] as? String else { return }
+            let resolution = (body["resolution"] as? String) ?? "2K"
+            geminiEnhancer.enhance(dataUrl: dataUrl, resolution: resolution) { [weak self] result in
+                switch result {
+                case .success(let enhancedUrl):
+                    self?.sendEnhanceResult(requestId: requestId, ok: true, imageDataUrl: enhancedUrl)
+                case .failure(let err):
+                    self?.sendEnhanceResult(requestId: requestId, ok: false, error: err.localizedDescription)
+                }
+            }
+
+        case "openExternalUrl":
+            guard let urlStr = body["url"] as? String,
+                  let url = URL(string: urlStr),
+                  url.scheme?.lowercased() == "https" else { return }
+            NSWorkspace.shared.open(url)
+
+        case "checkForUpdates":
+            updateChecker.checkNow(manual: true)
+
+        case "syncRulerMenu":
+            if let visible = body["visible"] as? Bool {
+                showRulersMenuItem?.state = visible ? .on : .off
+            }
 
         default:
             break
