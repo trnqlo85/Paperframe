@@ -1,13 +1,14 @@
 import Cocoa
 
 guard CommandLine.arguments.count >= 3 else {
-    fputs("Usage: pack_icon.swift <input-image> <output-iconset-dir> [preview-png]\n", stderr)
+    fputs("Usage: pack_icon.swift <input-image> <output-iconset-dir> [preview-png] [ui-icon-png]\n", stderr)
     exit(1)
 }
 
 let inputURL = URL(fileURLWithPath: CommandLine.arguments[1])
 let iconsetURL = URL(fileURLWithPath: CommandLine.arguments[2], isDirectory: true)
 let previewURL = CommandLine.arguments.count >= 4 ? URL(fileURLWithPath: CommandLine.arguments[3]) : nil
+let uiIconURL = CommandLine.arguments.count >= 5 ? URL(fileURLWithPath: CommandLine.arguments[4]) : nil
 
 guard let sourceImage = NSImage(contentsOf: inputURL) else {
     fputs("Failed to load input image at \(inputURL.path)\n", stderr)
@@ -71,6 +72,51 @@ func renderSquircleBitmap(size: Int) -> NSBitmapImageRep? {
 
     NSGraphicsContext.restoreGraphicsState()
     return rep
+}
+
+func renderTightUISquircle(size: Int) -> Data? {
+    let s = CGFloat(size)
+    guard let rep = NSBitmapImageRep(
+        bitmapDataPlanes: nil,
+        pixelsWide: size,
+        pixelsHigh: size,
+        bitsPerSample: 8,
+        samplesPerPixel: 4,
+        hasAlpha: true,
+        isPlanar: false,
+        colorSpaceName: .deviceRGB,
+        bytesPerRow: 0,
+        bitsPerPixel: 0
+    ) else { return nil }
+
+    rep.size = NSSize(width: s, height: s)
+    NSGraphicsContext.saveGraphicsState()
+    guard let gfx = NSGraphicsContext(bitmapImageRep: rep) else { return nil }
+    NSGraphicsContext.current = gfx
+    gfx.imageInterpolation = .high
+    let ctx = gfx.cgContext
+
+    let scale = s / 824.0
+    ctx.scaleBy(x: scale, y: scale)
+    ctx.translateBy(x: -100.0, y: -100.0)
+
+    let iconRect = CGRect(x: 100, y: 100, width: 824, height: 824)
+    let iconPath = CGPath(roundedRect: iconRect, cornerWidth: 185, cornerHeight: 185, transform: nil)
+    ctx.addPath(iconPath)
+    ctx.clip()
+
+    let fullRect = CGRect(x: 0, y: 0, width: 1024, height: 1024)
+    sourceImage.draw(
+        in: fullRect,
+        from: .zero,
+        operation: .sourceOver,
+        fraction: 1.0,
+        respectFlipped: false,
+        hints: [.interpolation: NSImageInterpolation.high]
+    )
+
+    NSGraphicsContext.restoreGraphicsState()
+    return rep.representation(using: .png, properties: [:])
 }
 
 func renderContactSheet(sizes: [Int]) -> Data? {
@@ -143,6 +189,12 @@ for (filename, px) in entries {
 if let previewURL {
     if let sheetPng = renderContactSheet(sizes: [512, 128, 64, 32]) {
         try sheetPng.write(to: previewURL)
+    }
+}
+
+if let uiIconURL {
+    if let uiPng = renderTightUISquircle(size: 256) {
+        try uiPng.write(to: uiIconURL)
     }
 }
 

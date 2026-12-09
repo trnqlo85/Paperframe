@@ -49,8 +49,8 @@ Paperframe avoids that problem by giving you two distinct workflows:
 
 Pre-built macOS `.dmg` installers are available on the [GitHub Releases](https://github.com/trnqlo85/Paperframe/releases) page for both Mac architectures:
 
-- **Apple Silicon Macs (M1, M2, M3, M4+)**: Download `Paperframe-v1.1.0-arm64.dmg`
-- **Intel Macs (x86_64)**: Download `Paperframe-v1.1.0-x86_64.dmg`
+- **Apple Silicon Macs (M1, M2, M3, M4+)**: Download `Paperframe-v1.1.1-arm64.dmg`
+- **Intel Macs (x86_64)**: Download `Paperframe-v1.1.1-x86_64.dmg`
 
 Open the `.dmg` and drag **Paperframe.app** into your **Applications** folder.
 

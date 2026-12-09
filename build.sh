@@ -38,7 +38,7 @@ mkdir -p "$BUILD_DIR" "$MACOS_DIR" "$RESOURCES_DIR"
 
 echo "Generating AppIcon.icns..."
 ICONSET_DIR="$BUILD_DIR/AppIcon.iconset"
-swift "$PROJECT_DIR/Scripts/pack_icon.swift" "$PROJECT_DIR/Resources/AppIconSource.png" "$ICONSET_DIR" "$BUILD_DIR/icon_preview.png"
+swift "$PROJECT_DIR/Scripts/pack_icon.swift" "$PROJECT_DIR/Resources/AppIconSource.png" "$ICONSET_DIR" "$BUILD_DIR/icon_preview.png" "$PROJECT_DIR/Resources/AppIconUI.png"
 iconutil -c icns "$ICONSET_DIR" -o "$RESOURCES_DIR/AppIcon.icns"
 
 echo "Compiling Paperframe binary ($TARGET_ARCH)..."
@@ -57,6 +57,7 @@ echo "Copying bundle resources..."
 cp "$PROJECT_DIR/Resources/Info.plist" "$CONTENTS_DIR/Info.plist"
 cp "$PROJECT_DIR/Resources/index.html" "$RESOURCES_DIR/index.html"
 cp "$PROJECT_DIR/Resources/i18n.js" "$RESOURCES_DIR/i18n.js"
+cp "$PROJECT_DIR/Resources/AppIconUI.png" "$RESOURCES_DIR/AppIconUI.png"
 chmod +x "$MACOS_DIR/Paperframe"
 
 echo "Ad-hoc signing Paperframe.app..."
